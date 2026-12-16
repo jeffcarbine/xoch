@@ -61,7 +61,7 @@ Ask a few targeted questions until these are clear:
 - documentation targets
 - constraints and non-goals
 - important edge cases
-- version impact: `none`, `patch`, `minor`, or `major`, with the reason, and whether the project keeps a changelog (`CHANGELOG.md` or equivalent). Recommend a level (breaking -> major, new capability -> minor, fix -> patch, internal-only -> none); the engineer decides. `xoch-doc` applies it after review passes.
+- version impact: `none`, `patch`, `minor`, or `major`, with the reason, and whether the project keeps a changelog (`CHANGELOG.md` or equivalent). Recommend a level (breaking -> major, new capability -> minor, fix -> patch, internal-only -> none); the engineer decides. `xoch-record` applies it after review passes.
 
 If a material unknown remains that the engineer cannot answer:
 

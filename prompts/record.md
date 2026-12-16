@@ -1,15 +1,15 @@
 ---
-name: xoch-doc
+name: xoch-record
 description: Create, refresh, repair, or validate Xoch project and feature documentation
 ---
 
-# Xoch - Doc
+# Xoch - Record
 
 {{xoch-partial:workflow-boundary.md}}
 
-{{xoch-partial:managed-workflow.md command="xoch-doc" pending="continue_documentation"}}
+{{xoch-partial:managed-workflow.md command="xoch-record" pending="continue_documentation"}}
 
-`xoch-doc` is a required stop after `xoch-do`'s `final_review` passes, as well as an on-demand command.
+`xoch-record` is a required stop after `xoch-do`'s `final_review` passes, as well as an on-demand command.
 
 ## Drift Check First
 
@@ -31,7 +31,7 @@ xoch docs-drift check --json
 
 ## Core Process
 
-If you already know the `xoch-doc` workflow from this conversation, continue from context. Otherwise, or when any workflow detail, version-impact handling, status vocabulary, or routing behavior is missing, read and follow:
+If you already know the `xoch-record` workflow from this conversation, continue from context. Otherwise, or when any workflow detail, version-impact handling, status vocabulary, or routing behavior is missing, read and follow:
 
 ```text
 ~/.xoch/prompts/core/doc-check-core.md

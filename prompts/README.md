@@ -24,14 +24,14 @@ Kiro:                   #xoch-[name]
 ## Core Workflow
 
 ```text
-open -> do -> doc -> close
+open -> do -> record -> close
 ```
 
 | Command | Purpose | Primary Output |
 |---|---|---|
 | `open` | Open a fresh job (offering pending handoffs from discovery, trace, or QA as source requirements), reopen a closed one, set up an arc, or resume paused/archived work -- then carry it through `spec` and `plan`. | `.xoch/work/current.json`, job `state.json`, `spec.md`, `plan.md`, `phases.json` |
 | `do` | Do whatever the current step calls for: implement the current phase, review and advance it, and run the final quality-gate review once every phase is done. Routes by `job_type` to `standard-job-core.md` or `qa-job-core.md`. | standard: source changes, test evidence, phase snapshots, job `review.md`; QA: case results, triaged patches, `qa-report.md` |
-| `doc` | Create, refresh, repair, or validate docs, and apply the spec's Version Impact (version bump and changelog entry); a required stop after a passing review. | updated docs, `documentation_status` in job state |
+| `record` | Create, refresh, repair, or validate docs, and apply the spec's Version Impact (version bump and changelog entry); a required stop after a passing review. | updated docs, `documentation_status` in job state |
 | `close` | Close a completed job or an arc through the gated `xoch job close` / `xoch arc close` helpers. | job `closure.md`, cleared current pointer |
 
 Bundled commands track their position with `current_step` in job state, not with which command was last typed:
@@ -45,7 +45,7 @@ Run `do` repeatedly until every phase is complete and the final review passes.
 
 `do.md` itself is a thin router: it reads `job_type` from `job current --json` and loads exactly one job-type core -- `core/standard-job-core.md` for `standard` (or a job with no `job_type`), `core/qa-job-core.md` for `qa` -- and stops to ask on any other value. Each job-type core owns that type's step routing.
 
-`do`'s `final_review` step is the expected gate before `close`. A passing review always routes to `doc` next — documentation is a required stop, not an optional detour — and `doc` may route onward to `pr` or directly to `close`. `close` confirms `doc` has run before proceeding; a documentation waiver may still exist, but only as something `doc` itself recorded. `close` can continue with an explicit engineer waiver for review, and any such waiver must be recorded.
+`do`'s `final_review` step is the expected gate before `close`. A passing review always routes to `record` next — documentation is a required stop, not an optional detour — and `record` may route onward to `pr` or directly to `close`. `close` confirms `record` has run before proceeding; a documentation waiver may still exist, but only as something `record` itself recorded. `close` can continue with an explicit engineer waiver for review, and any such waiver must be recorded.
 
 ---
 
@@ -106,7 +106,6 @@ close.md
 conventions.md
 discovery.md
 do.md
-doc.md
 help.md
 map.md
 meow.md
@@ -116,6 +115,7 @@ patch.md
 pause.md
 pr.md
 qa.md
+record.md
 revise.md
 roadmap.md
 sidebar.md
@@ -209,7 +209,7 @@ A prompt file may also select text by the engineer's own config, resolved once a
 
 Rendered prompts are written to `~/.xoch/prompts/` and installed from there.
 
-Core reference prompts are rendered to `~/.xoch/prompts/core/`. Wrapper prompts such as `discovery.md`, `trace.md`, and `doc.md` tell the agent to read their core only when workflow details are missing. A wrapper that includes `managed-workflow.md` begins its side workflow itself; its core never begins it again. Bundled wrappers pick which core file to read from state or the engineer's message rather than always reading the same one: `open.md` and `do.md` by `current_step`, `revise.md` by mode, and `next.md` by running `xoch job close` then `open-core.md`. `close.md` reads no core file at all: it runs the `xoch job close` / `xoch arc close` helpers, which check every closing gate themselves.
+Core reference prompts are rendered to `~/.xoch/prompts/core/`. Wrapper prompts such as `discovery.md`, `trace.md`, and `record.md` tell the agent to read their core only when workflow details are missing. A wrapper that includes `managed-workflow.md` begins its side workflow itself; its core never begins it again. Bundled wrappers pick which core file to read from state or the engineer's message rather than always reading the same one: `open.md` and `do.md` by `current_step`, `revise.md` by mode, and `next.md` by running `xoch job close` then `open-core.md`. `close.md` reads no core file at all: it runs the `xoch job close` / `xoch arc close` helpers, which check every closing gate themselves.
 
 Use `action-choice.md` when a prompt asks who should perform the next action. Use `next-step.md` for command routing at the end of a prompt. Rendered prompts should use the consistent phrasing:
 
@@ -242,11 +242,11 @@ Use `storage-root.md` wherever a prompt names `[xoch-root]`. It renders the conf
 
 Use `project-routing.md` in commands that read or write active job artifacts. It routes optional multi-project jobs through their canonical primary context and requires guarded synchronization after shared writes.
 
-Use `workflow-boundary.md` at the start of every stateful command. It queries `current.json` and, only when a workflow is actually active, reads `workflow-boundary-core.md` for the full protocol -- blocking silent workflow replacement and permitting explicitly chained commands only after pending wrap-up succeeds. `managed-workflow.md` gives discovery, sidebar, trace, doc, and map a common begin/resume/complete lifecycle.
+Use `workflow-boundary.md` at the start of every stateful command. It queries `current.json` and, only when a workflow is actually active, reads `workflow-boundary-core.md` for the full protocol -- blocking silent workflow replacement and permitting explicitly chained commands only after pending wrap-up succeeds. `managed-workflow.md` gives discovery, sidebar, trace, record, and map a common begin/resume/complete lifecycle.
 
 Use `behavior-tests.md` in `implement-core.md`/`plan-core.md`. It sets the write-tests-first, confirm-red, coverage-backfill-is-different discipline. Use `coverage-gate.md` in `plan-core.md`/`review-core.md`; `patch.md` states its own coverage-waiver rule. It sets the 100%-by-default, non-waivable-outside-`xoch-patch` coverage rule and the narrow documented-exception mechanism for a branch proven both non-removable and non-fake-testable.
 
-Use `xoch-file-helper-rule.md` in every prompt that writes job-scoped prose artifacts: `doc.md` and the spec, plan, revise-spec, revise-plan, implement, trace, and QA cores. It routes writes/edits of job-scoped `.xoch` artifacts through `xoch file write`/`file edit` instead of the Write/Edit tools, so repeated writes to new `.xoch` paths reuse one already-approved Bash command pattern instead of re-triggering per-path permission prompts.
+Use `xoch-file-helper-rule.md` in every prompt that writes job-scoped prose artifacts: `record.md` and the spec, plan, revise-spec, revise-plan, implement, trace, and QA cores. It routes writes/edits of job-scoped `.xoch` artifacts through `xoch file write`/`file edit` instead of the Write/Edit tools, so repeated writes to new `.xoch` paths reuse one already-approved Bash command pattern instead of re-triggering per-path permission prompts.
 
 Use `conventions-check.md` wherever a prompt plans or writes code, or checks code against the project's conventions: `mode="apply"` in `plan-core.md`, `revise-plan-core.md`, `implement-core.md`, and `patch.md`; `mode="check"` in `review-core.md` and `conventions-validate-core.md`. It loads only the rules whose scope matches the files in play through `xoch conventions rules`, and does nothing when the project has no conventions document. It contains no `"`, so it can sit inside a `{{xoch-config:...}}` value. Use `conventions-findings.md` (`source="..."`) wherever a prompt records conventions findings, so the job's `conventions-check.md` has one shape whether validate or `final_review` wrote it.
 
@@ -287,7 +287,7 @@ A QA job (`job_type: qa`) tests a running feature against planned cases instead 
 - **Cases** carry an ID (`QA-P[n]-[nnn]`), target, exact input values and steps, expected result, and rationale. A phase needing a capability the agent lacks is limited to `[E]`/`[C]` ownership.
 - **Results** for each phase go in `notes/qa-phase-[N].md`: per-case status (`pass`, `fail`, `blocked`, `skipped`), evidence, and for each failure its reproduction, expected vs. actual, and proposed severity.
 - **Triage** follows each phase's results: failures are grouped into patch-now and defer, the engineer accepts or regroups, and patch-now failures are fixed and re-tested by re-running the original case with its exact input plus any affected passing cases. Source changes are allowed only for these recorded patches; `advance` and `close` flag anything else.
-- **Report** (`qa-report.md`) covers per-phase results, failures patched during QA, deferred failures, and coverage gaps, then records a `[P]atch` / `[O]pen a job` / `[N]othing needed` decision for the deferred failures. QA jobs never route to `doc`; `close` requires the report and decision instead of the review, coverage, and documentation gates.
+- **Report** (`qa-report.md`) covers per-phase results, failures patched during QA, deferred failures, and coverage gaps, then records a `[P]atch` / `[O]pen a job` / `[N]othing needed` decision for the deferred failures. QA jobs never route to `record`; `close` requires the report and decision instead of the review, coverage, and documentation gates.
 
 ---
 
@@ -311,7 +311,7 @@ A QA job (`job_type: qa`) tests a running feature against planned cases instead 
 
 ## Retired Command Names
 
-Older command names were merged into the current set. `xoch init` removes their installed copies, and job state still naming one is rewritten to its replacement the next time it's read.
+Older command names were merged into the current set or renamed. `xoch init` removes their installed copies, and job state still naming one is rewritten to its replacement the next time it's read.
 
 | Retired | Now |
 |---|---|
@@ -320,6 +320,7 @@ Older command names were merged into the current set. `xoch init` removes their 
 | `next` (phase advance) | `do` (its `advance` step) |
 | `revise-spec`, `revise-plan`, `revise-arc` | `revise` |
 | `close-job`, `close-arc` | `close` |
+| `doc` | `record` |
 
 `next` is a reused name: it used to advance a phase, and now moves an arc from one job to the next.
 

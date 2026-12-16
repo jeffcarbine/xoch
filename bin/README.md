@@ -368,7 +368,7 @@ xoch docs-target resolve --path PATH [--root ROOT] [--json]
 ```
 
 The JSON result's `sibling` field is `true` only when the resolved README sits directly beside the
-changed path -- `xoch-doc` asks the engineer to confirm before writing whenever it's `false`
+changed path -- `xoch-record` asks the engineer to confirm before writing whenever it's `false`
 (an ancestor-directory match or the root `README.md` fallback).
 
 ### `prompt-check.js`

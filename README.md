@@ -106,23 +106,23 @@ A standard job guides an engineer through building a feature. Open one by descri
 `xoch-open` also reopens a closed job when given its ID plus new work, and a bare `/xoch-open` searches for paused, archived, or otherwise unfinished work to resume.
 
 ```text
-xoch-open -> xoch-do (once per phase) -> xoch-doc -> xoch-close
+xoch-open -> xoch-do (once per phase) -> xoch-record -> xoch-close
 ```
 
 | Step | Command | Purpose |
 |---|---|---|
 | 1 | `xoch-open` | Start, reopen, or resume a job; define its spec and acceptance criteria and generate the phase plan. |
 | 2 | `xoch-do` | Do whatever the current step calls for: implement and advance each phase, then run the final review. |
-| 3 | `xoch-doc` | Verify or refresh documentation, and apply any version bump the spec calls for. |
+| 3 | `xoch-record` | Verify or refresh documentation, and apply any version bump the spec calls for. |
 | 4 | `xoch-close` | Close the job. Refuses, with a list of what's unmet, until every closing gate passes. |
 
-`xoch-pr` can run between `xoch-doc` and `xoch-close` to draft an evidence-backed pull request title and body.
+`xoch-pr` can run between `xoch-record` and `xoch-close` to draft an evidence-backed pull request title and body.
 
 `xoch-do` moves through three steps:
 
 - **`implement`** -- performs or guides the current phase's work and records validation evidence.
 - **`advance`** -- compares the work to the phase plan, handles git per `git.behavior` (by default asking: [G]enerate a commit message, [C]ommit, commit and [P]ush, or [N]othing), writes a phase snapshot, and advances after you confirm. Each new phase starts with a fresh `xoch-do`.
-- **`final_review`** -- once every phase is complete, checks acceptance coverage, quality, risk, test evidence, and documentation, then routes to `xoch-doc`.
+- **`final_review`** -- once every phase is complete, checks acceptance coverage, quality, risk, test evidence, and documentation, then routes to `xoch-record`.
 
 ### Arcs
 
@@ -138,14 +138,14 @@ Xoch may also recommend an arc when a proposed job's scope is large; you can acc
 While a project has an active arc, jobs opened with `xoch-open` are added to it. Arc jobs follow the standard rhythm, with `xoch-next` to move from one job to the next:
 
 ```text
-xoch-open -> xoch-do -> xoch-doc -> xoch-next -> xoch-do -> ... -> xoch-close
+xoch-open -> xoch-do -> xoch-record -> xoch-next -> xoch-do -> ... -> xoch-close
 ```
 
 | Step | Command | Purpose |
 |---|---|---|
 | 1 | `xoch-open` | Set up the arc and its planned jobs, or add another job to it. |
 | 2 | `xoch-do` | Implement, advance, and review the current job, as for a standard job. |
-| 3 | `xoch-doc` | Verify or refresh the current job's documentation. |
+| 3 | `xoch-record` | Verify or refresh the current job's documentation. |
 | 4 | `xoch-next` | Close the current job (with every closing gate) and open the arc's next planned job. |
 | 5 | `xoch-close` | Close the last job, then the arc. |
 
@@ -182,7 +182,7 @@ xoch-qa -> xoch-do (once per QA phase, then the report) -> xoch-close
 | Command | Purpose |
 |---|---|
 | `xoch-revise` | Revise a job's spec, its plan, both, or an arc, behind an accept/modify gate. |
-| `xoch-doc` | Create, refresh, or validate project and feature documentation; apply version bumps and changelog entries. |
+| `xoch-record` | Create, refresh, or validate project and feature documentation; apply version bumps and changelog entries. |
 | `xoch-pr` | Draft an evidence-backed pull request title and body for the active job. |
 | `xoch-discovery` | Resolve unknowns before they become requirements, from engineer knowledge, local resources, and research. |
 | `xoch-trace` | Investigate the root cause of a bug or unclear symptom before changing code. |
@@ -198,7 +198,7 @@ See [prompts/README.md](prompts/README.md) for each command's full behavior.
 
 **Handoffs.** When `xoch-discovery`, `xoch-trace`, or `xoch-qa` produce findings that should become a new job, they leave a handoff. `xoch-open` offers pending handoffs as source requirements and claims the ones it uses, so the same findings are never picked up twice.
 
-**Versioning.** The spec records a version impact (`none`, `patch`, `minor`, or `major`) when the job opens. After review passes, `xoch-doc` bumps the version and adds a changelog entry if the project keeps one. Xoch never publishes or releases.
+**Versioning.** The spec records a version impact (`none`, `patch`, `minor`, or `major`) when the job opens. After review passes, `xoch-record` bumps the version and adds a changelog entry if the project keeps one. Xoch never publishes or releases.
 
 **Conventions.** `xoch-conventions` records the coding conventions reviewers enforce but linters don't, mining them from review history (or inferring them from existing code) for you to accept, modify, or drop. Once a project has them, planning, implementation, and patches follow the rules matching the files they touch, and the final review checks every changed file. Findings are advisory by default; `conventions.strictness required` makes unresolved findings against `confirmed` rules block review. Projects without a conventions document are unaffected.
 

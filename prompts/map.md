@@ -90,7 +90,7 @@ When a multi-project job is active, pass `--scope [primary job]/projects.json` s
 
 Recommend:
 
-- `xoch-doc` when docs need updates from the map
+- `xoch-record` when docs need updates from the map
 - `xoch-open` when resolved repositories should participate in one multi-project job
 - `xoch-revise` (plan) when dependency discoveries affect active phases
 - `xoch-trace` when the map was created for investigation

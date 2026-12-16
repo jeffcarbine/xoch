@@ -203,7 +203,7 @@ Recommend:
 - `xoch-revise` when an accepted spec must change
 - another `xoch-discovery` pass when a narrower unknown remains
 - `xoch-map` when local project or dependency resolution is the remaining need
-- `xoch-doc` when accepted findings belong in durable project documentation
+- `xoch-record` when accepted findings belong in durable project documentation
 - stop as blocked when required access or authority is unavailable
 
 When the route is `xoch-open`, leave a handoff so the next `xoch-open` picks these findings up as source requirements (and claims them, so they are never picked up twice):

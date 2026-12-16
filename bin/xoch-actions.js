@@ -1167,7 +1167,7 @@ function phaseShow(argv) {
 //     phase-content flags and phases.json/phase_index bookkeeping that only
 //     phaseAdvance has; it sets current_step too.
 //   - Leaving final_review is outcome-dependent, not mechanical: a passing
-//     review routes to xoch-doc, a failing one routes back into
+//     review routes to xoch-record, a failing one routes back into
 //     implementation, and review-core.md's own state update already
 //     carries that judgment -- it sets current_step directly as part of the
 //     same update, rather than asking this helper to guess it.
@@ -1489,7 +1489,7 @@ function closeBlockers(dir, state) {
     if (!['pass', 'pass_with_waivers'].includes(state.review_status)) {
       blockers.push(`review status is ${state.review_status}, not pass or pass_with_waivers`);
     }
-    if (!state.documentation_status) blockers.push('no documentation status recorded (run xoch-doc)');
+    if (!state.documentation_status) blockers.push('no documentation status recorded (run xoch-record)');
   }
   return blockers;
 }
