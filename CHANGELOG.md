@@ -9,6 +9,7 @@ All notable changes to Xoch are documented here. The format is based on [Keep a 
 ### Changed
 
 - `xoch-revise` skips the Spec/Plan/Both/Arc question when the mode is given as an argument (`xoch-revise both`) or is clear from feedback already in the conversation, such as a review that recommended it. It still asks when neither settles the mode.
+- `xoch-pr` drafts PRs outside a job. It uses the active job when there is one, then patch notes recorded since the branch diverged, and otherwise summarizes the branch's diff and asks what the changes were for. Every source is checked against the diff, and it asks about anything the evidence doesn't explain.
 
 ## [1.1.0] - 2026-12-15
 
