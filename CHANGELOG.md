@@ -4,6 +4,17 @@ All notable changes to Xoch are documented here. The format is based on [Keep a 
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-15
+
+### Added
+
+- `xoch-review`: an on-demand, read-only review of the current branch against its base branch. It asks what the changes are for instead of assuming, checks them against the project's conventions and guidance, reports severity-ranked findings with file and line, and can turn them into PR comments grouped by file and marked as file-level or line-specific.
+
+### Changed
+
+- Renamed `xoch-doc` to `xoch-record`, since `xoch-doc` was one character from `xoch-do`. Behavior is unchanged. Run `xoch init` to remove the old installed command. A paused job whose next step still says `xoch-doc` should be continued with `xoch-record`.
+- `xoch-pr` no longer uses a fixed description template. Descriptions are concise, cover every change and why it was made, and scale in length with the size of the change.
+
 ## [1.0.2] - 2026-10-28
 
 ### Changed
@@ -32,7 +43,8 @@ First public release on npm.
 - Multi-project jobs spanning several repositories.
 - `xoch` CLI for configuration (`xoch config`) and validated job, arc, and phase state.
 
-[Unreleased]: https://github.com/jeffcarbine/xoch/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/jeffcarbine/xoch/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/jeffcarbine/xoch/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/jeffcarbine/xoch/compare/v1.0.0...v1.0.2
 [1.0.1]: https://github.com/jeffcarbine/xoch/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/jeffcarbine/xoch/releases/tag/v1.0.0

@@ -313,7 +313,7 @@ A QA job (`job_type: qa`) tests a running feature against planned cases instead 
 
 ## Retired Command Names
 
-Older command names were merged into the current set or renamed. `xoch init` removes their installed copies, and job state still naming one is rewritten to its replacement the next time it's read.
+Older command names were merged into the current set or renamed. `xoch init` removes their installed copies. Job state that still names a retired command is not rewritten; run its replacement instead.
 
 | Retired | Now |
 |---|---|
