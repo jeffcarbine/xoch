@@ -82,6 +82,7 @@ Arcs reference job IDs. They do not contain nested job folders. `xoch arc job-mo
 |---|---|
 | `qa` | Open a QA job (`job_type: qa`) and carry it through `title` -> `intake` -> `plan`. See [QA Jobs](#qa-jobs). |
 | `pr` | Generate an evidence-backed pull request title and body for the active job. |
+| `review` | Review the current branch against its base branch for convention violations and overlooked bugs, and draft PR comments on request. Read-only; works with or without an active job. |
 | `map` | Maintain the local workspace map and resolve project dependencies. |
 | `roadmap` | Show active workflow, current progress, and upcoming phase contents without changing state. |
 | `discovery` | Resolve material product, domain, API, design, or implementation unknowns. |
@@ -116,6 +117,7 @@ pause.md
 pr.md
 qa.md
 record.md
+review.md
 revise.md
 roadmap.md
 sidebar.md
@@ -316,13 +318,13 @@ Older command names were merged into the current set or renamed. `xoch init` rem
 | Retired | Now |
 |---|---|
 | `open-job`, `open-arc`, `spec`, `plan`, `resume` | `open` |
-| `build`, `make`, `review` | `do` |
+| `build`, `make` | `do` |
 | `next` (phase advance) | `do` (its `advance` step) |
 | `revise-spec`, `revise-plan`, `revise-arc` | `revise` |
 | `close-job`, `close-arc` | `close` |
 | `doc` | `record` |
 
-`next` is a reused name: it used to advance a phase, and now moves an arc from one job to the next.
+`next` and `review` are reused names: `next` used to advance a phase and now moves an arc from one job to the next; `review` used to run the final review, which is now `do`'s `final_review` step, and is now the on-demand branch review.
 
 ---
 

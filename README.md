@@ -184,6 +184,7 @@ xoch-qa -> xoch-do (once per QA phase, then the report) -> xoch-close
 | `xoch-revise` | Revise a job's spec, its plan, both, or an arc, behind an accept/modify gate. |
 | `xoch-record` | Create, refresh, or validate project and feature documentation; apply version bumps and changelog entries. |
 | `xoch-pr` | Draft an evidence-backed pull request title and body for the active job. |
+| `xoch-review` | Review the current branch against its base branch for convention violations and overlooked bugs, and draft PR comments on request. |
 | `xoch-discovery` | Resolve unknowns before they become requirements, from engineer knowledge, local resources, and research. |
 | `xoch-trace` | Investigate the root cause of a bug or unclear symptom before changing code. |
 | `xoch-patch` | Make a small, bounded fix without the full spec/plan lifecycle. |
