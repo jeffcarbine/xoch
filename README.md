@@ -181,7 +181,7 @@ xoch-qa -> xoch-do (once per QA phase, then the report) -> xoch-close
 
 | Command | Purpose |
 |---|---|
-| `xoch-revise` | Revise a job's spec, its plan, both, or an arc, behind an accept/modify gate. |
+| `xoch-revise` | Revise a job's spec, its plan, both, or an arc, behind an accept/modify gate. Pass the mode (`xoch-revise both`) to skip the mode question. |
 | `xoch-record` | Create, refresh, or validate project and feature documentation; apply version bumps and changelog entries. |
 | `xoch-pr` | Draft an evidence-backed pull request title and body for the active job. |
 | `xoch-review` | Review the current branch against its base branch for convention violations and overlooked bugs, and draft PR comments on request. |

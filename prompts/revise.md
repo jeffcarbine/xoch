@@ -20,13 +20,19 @@ Infer the mode from the engineer's description of what changed:
 - **Both** -- the definition of done changes *and* the plan has to follow. Most acceptance-criteria changes land here, since the plan's phase coverage has to be rewired to match.
 - **Arc** -- the larger goal shared across jobs changes: arc purpose, success outcome, scope, documentation targets, risks, status, or which jobs belong to it and where (active, planned, complete, parked).
 
-Confirm the inferred mode before reading anything else, naming your read of the change:
+Settle the mode before reading anything else, in this order:
+
+1. **Given as an argument** -- if the invocation names the mode (`xoch-revise spec`, `plan`, `both`, `arc`, or the letters `s`, `p`, `b`, `a`), use it without asking.
+2. **Clear from context** -- if the revision answers feedback already in this conversation (a review verdict, a `Ready for next step: xoch-revise` recommendation, a plan-stability or spec-stability finding, or findings the engineer just asked to fold in) and that feedback makes the mode unambiguous, use it without asking.
+3. **Otherwise ask** -- confirm the inferred mode, naming your read of the change:
 
 ```text
 This looks like a [spec | plan | spec and plan | arc] change because [reason]. Revise the [S]pec, the [P]lan, [B]oth, or the [A]rc?
 ```
 
-If the engineer's message hasn't described the change yet, ask what changed instead of guessing.
+When the mode comes from an argument or context, state it in one line (`Revising the [mode]: [reason].`) and continue into that step in the same response; the step's own accept/modify gate is where the engineer can still redirect. If the argument and the feedback disagree, or the feedback could reasonably mean more than one mode, ask.
+
+If neither the invocation nor the conversation describes the change, ask what changed instead of guessing.
 
 Then read only the core for the step you are on, or continue from context if you already know its flow:
 
@@ -50,4 +56,4 @@ If a step uncovers impact outside the confirmed mode (plan impact from a spec-on
 
 ## Output
 
-Follow each step's own ending as written in its core. The response stops only at the mode confirmation, a step's accept/modify gate, or the final `Ready for next step` line after the last step.
+Follow each step's own ending as written in its core. The response stops only at the mode confirmation (when one is needed), a step's accept/modify gate, or the final `Ready for next step` line after the last step.

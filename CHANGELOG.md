@@ -4,6 +4,12 @@ All notable changes to Xoch are documented here. The format is based on [Keep a 
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-16
+
+### Changed
+
+- `xoch-revise` skips the Spec/Plan/Both/Arc question when the mode is given as an argument (`xoch-revise both`) or is clear from feedback already in the conversation, such as a review that recommended it. It still asks when neither settles the mode.
+
 ## [1.1.0] - 2026-12-15
 
 ### Added
@@ -43,7 +49,8 @@ First public release on npm.
 - Multi-project jobs spanning several repositories.
 - `xoch` CLI for configuration (`xoch config`) and validated job, arc, and phase state.
 
-[Unreleased]: https://github.com/jeffcarbine/xoch/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/jeffcarbine/xoch/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/jeffcarbine/xoch/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/jeffcarbine/xoch/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/jeffcarbine/xoch/compare/v1.0.0...v1.0.2
 [1.0.1]: https://github.com/jeffcarbine/xoch/compare/v1.0.0...v1.0.1
