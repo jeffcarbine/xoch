@@ -130,7 +130,7 @@ Otherwise recommend:
 
 - `xoch-do` when the current plan remains valid
 - `xoch-do` (its `final_review` step) when the change only affects final verification
-- `xoch-doc` when docs need immediate refresh
+- `xoch-record` when docs need immediate refresh
 
 ## Output
 

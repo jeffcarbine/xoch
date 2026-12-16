@@ -3409,7 +3409,7 @@ test('job close refuses, listing every unmet condition at once', () => {
     assert.match(r.stderr, /Cannot close job j1:/);
     assert.match(r.stderr, /- 3 of 3 phases are not complete \(1, 2, 3\)/);
     assert.match(r.stderr, /- review status is needs_work, not pass or pass_with_waivers/);
-    assert.match(r.stderr, /- no documentation status recorded \(run xoch-doc\)/);
+    assert.match(r.stderr, /- no documentation status recorded \(run xoch-record\)/);
     assert.strictEqual(fs.readFileSync(path.join(dir, 'state.json'), 'utf8'), before);
     assert.ok(!fs.existsSync(path.join(dir, 'closure.md')));
   } finally {

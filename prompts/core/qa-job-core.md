@@ -24,7 +24,7 @@ Transitions are made by helpers or by the engineer's recorded decision, never gu
 
 - `implement` -> `advance`: once the phase's results are recorded, `xoch job step-advance --job "[job-id]"`, then continue into `advance` in the same response.
 - Crossing a phase boundary (the next phase's `implement`, or `final_review` after the last phase): `xoch phase advance --job "[job-id]" --phase "[N]"`, then stop for a fresh `xoch-do` invocation.
-- Leaving `final_review`: `qa-report-core.md` records the engineer's next-step decision. A QA job never routes to `xoch-doc`; its patches correct behavior to match what was expected, not what is documented.
+- Leaving `final_review`: `qa-report-core.md` records the engineer's next-step decision. A QA job never routes to `xoch-record`; its patches correct behavior to match what was expected, not what is documented.
 
 Each core's Output section gives the exact commands; follow it as written.
 

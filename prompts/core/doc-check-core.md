@@ -1,13 +1,13 @@
 ---
 name: xoch-doc-check-core
-description: Full reference workflow for xoch-doc's decision phase
+description: Full reference workflow for xoch-record's decision phase
 ---
 
 # Xoch - Doc Check Core
 
-The decision phase of `xoch-doc`: decide whether a change needs README-level documentation and where, apply the spec's Version Impact, record documentation status, and route. When writing is needed, follow `~/.xoch/prompts/core/doc-write-core.md`, then return here.
+The decision phase of `xoch-record`: decide whether a change needs README-level documentation and where, apply the spec's Version Impact, record documentation status, and route. When writing is needed, follow `~/.xoch/prompts/core/doc-write-core.md`, then return here.
 
-`xoch-doc` may:
+`xoch-record` may:
 
 - create missing project or feature docs
 - refresh stale docs or repair inaccurate ones
@@ -113,7 +113,7 @@ xoch state set --job "[job-id]" --field documentation_status --value "[status]"
 
 Add any detail (which targets, what changed, why waived) to `notes_dir` or `review` from `job evidence`.
 
-When the status is `current`, `updated`, or `not impacted`, write a fresh drift baseline so the next `xoch-doc` checks only later changes:
+When the status is `current`, `updated`, or `not impacted`, write a fresh drift baseline so the next `xoch-record` checks only later changes:
 
 ```bash
 xoch docs-drift baseline
@@ -134,7 +134,7 @@ Recommend:
 After documentation writes, status notes, accepted baselines, and multi-project sync are complete, finish the managed workflow before final output or an explicitly chained command:
 
 ```bash
-xoch workflow complete --job "[job-id]" --name xoch-doc --next "[recommended or explicitly invoked command]"
+xoch workflow complete --job "[job-id]" --name xoch-record --next "[recommended or explicitly invoked command]"
 ```
 
 ## Output

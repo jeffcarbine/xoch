@@ -95,7 +95,7 @@ When conventions apply, record the findings, replacing any earlier run:
 
 Use `xoch docs-drift check --json` when a baseline exists, and route reported paths with `xoch docs-target resolve --path "[path]" --json`. Drift is a review signal, not an automatic failure.
 
-Mark each documentation target `Current`, `Updated`, `Not impacted`, `Stale`, `Waived`, or `Unknown`. This is informational: a passing review always routes to `xoch-doc`, where staleness is addressed or waived, regardless of what this step finds.
+Mark each documentation target `Current`, `Updated`, `Not impacted`, `Stale`, `Waived`, or `Unknown`. This is informational: a passing review always routes to `xoch-record`, where staleness is addressed or waived, regardless of what this step finds.
 
 ### Step 8: Decide Review Status
 
@@ -104,7 +104,7 @@ Mark each documentation target `Current`, `Updated`, `Not impacted`, `Stale`, `W
 - `needs_work` - issues should be fixed before `xoch-close`
 - `blocked` - review cannot complete without missing information or environment access
 
-On `pass` or `pass_with_waivers`, the next command is always `xoch-doc`, never `xoch-close` or `xoch-pr` directly. `xoch-close` asks before proceeding if review is missing or not passing.
+On `pass` or `pass_with_waivers`, the next command is always `xoch-record`, never `xoch-close` or `xoch-pr` directly. `xoch-close` asks before proceeding if review is missing or not passing.
 
 ### Step 9: Write Review Result
 
@@ -149,7 +149,7 @@ Write `review.md` under the `job_directory` returned by `job evidence`:
 
 ## Recommendation
 
-{{xoch-partial:next-step.md command="[xoch-doc when pass or pass_with_waivers | xoch-do when needs_work with phases remaining | xoch-patch when needs_work with small fixes after the last phase | xoch-revise when needs_work needs planned work or scope changed | more investigation when blocked]"}}
+{{xoch-partial:next-step.md command="[xoch-record when pass or pass_with_waivers | xoch-do when needs_work with phases remaining | xoch-patch when needs_work with small fixes after the last phase | xoch-revise when needs_work needs planned work or scope changed | more investigation when blocked]"}}
 ```
 
 Update job state, setting `current_step` from the outcome:
@@ -160,7 +160,7 @@ xoch state update --job "[job-id]" <<'XOCHEOF'
 XOCHEOF
 ```
 
-- `pass` or `pass_with_waivers`: `current_step` is JSON `null` (not a string); `next_command` is `xoch-doc`.
+- `pass` or `pass_with_waivers`: `current_step` is JSON `null` (not a string); `next_command` is `xoch-record`.
 - `needs_work` with phases remaining (an early review): `current_step` is `"implement"`; `next_command` is `xoch-do`.
 - `needs_work` after the last phase: there is no current phase for `implement` to return to, so route by the size of the fix and keep `current_step` at `"final_review"`:
   - small, well-understood fixes inside existing files: `next_command` is `xoch-patch`. The patch routes back to `xoch-do`, which re-runs this review.

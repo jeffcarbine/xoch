@@ -1,11 +1,11 @@
 ---
 name: xoch-doc-write-core
-description: Full reference workflow for xoch-doc's write phase
+description: Full reference workflow for xoch-record's write phase
 ---
 
 # Xoch - Doc Write Core
 
-The write phase of `xoch-doc`, loaded only by `~/.xoch/prompts/core/doc-check-core.md` once it decides writing is needed. Perform the write, then return to `doc-check-core.md` to record status and route. Do not record status, route, or produce final output from here.
+The write phase of `xoch-record`, loaded only by `~/.xoch/prompts/core/doc-check-core.md` once it decides writing is needed. Perform the write, then return to `doc-check-core.md` to record status and route. Do not record status, route, or produce final output from here.
 
 ## Where Documentation Lives
 
@@ -22,7 +22,7 @@ Summarize proposed changes before editing when the change is broad. For broad ro
 When an active-job proposal needs engineer approval, record the boundary before asking:
 
 ```bash
-xoch workflow update --job "[job-id]" --name xoch-doc --stage awaiting_confirmation --pending apply_documentation
+xoch workflow update --job "[job-id]" --name xoch-record --stage awaiting_confirmation --pending apply_documentation
 ```
 
 Prefer:

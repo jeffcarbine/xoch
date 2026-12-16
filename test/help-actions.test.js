@@ -55,10 +55,10 @@ test('list errors when the prompts directory does not exist', () => {
 test('list prints each command\'s name and description from its own frontmatter', () => {
   const ctx = scratch();
   try {
-    writePrompt(ctx, 'doc.md', ['name: xoch-doc', 'description: Create, refresh, or repair documentation']);
+    writePrompt(ctx, 'record.md', ['name: xoch-record', 'description: Create, refresh, or repair documentation']);
     const result = runScript(SCRIPT, ['list', '--root', ctx.cwd], ctx);
     assert.strictEqual(result.status, 0);
-    assert.match(result.stdout, /xoch-doc - Create, refresh, or repair documentation/);
+    assert.match(result.stdout, /xoch-record - Create, refresh, or repair documentation/);
   } finally {
     cleanup(ctx);
   }
@@ -67,7 +67,7 @@ test('list prints each command\'s name and description from its own frontmatter'
 test('list excludes prompts/README.md', () => {
   const ctx = scratch();
   try {
-    writePrompt(ctx, 'doc.md', ['name: xoch-doc', 'description: Docs command']);
+    writePrompt(ctx, 'record.md', ['name: xoch-record', 'description: Docs command']);
     fs.writeFileSync(path.join(ctx.cwd, 'prompts', 'README.md'), '# Prompt authoring guide\n');
     const result = runScript(SCRIPT, ['list', '--root', ctx.cwd], ctx);
     assert.strictEqual(result.status, 0);
@@ -80,9 +80,9 @@ test('list excludes prompts/README.md', () => {
 test('list excludes files under prompts/core/ and prompts/partials/', () => {
   const ctx = scratch();
   try {
-    writePrompt(ctx, 'doc.md', ['name: xoch-doc', 'description: Docs command']);
+    writePrompt(ctx, 'record.md', ['name: xoch-record', 'description: Docs command']);
     fs.mkdirSync(path.join(ctx.cwd, 'prompts', 'core'), { recursive: true });
-    fs.writeFileSync(path.join(ctx.cwd, 'prompts', 'core', 'doc-core.md'), '---\nname: xoch-doc-core\n---\n');
+    fs.writeFileSync(path.join(ctx.cwd, 'prompts', 'core', 'record-core.md'), '---\nname: xoch-record-core\n---\n');
     fs.mkdirSync(path.join(ctx.cwd, 'prompts', 'partials'), { recursive: true });
     fs.writeFileSync(path.join(ctx.cwd, 'prompts', 'partials', 'context-economy.md'), 'partial body\n');
     const result = runScript(SCRIPT, ['list', '--root', ctx.cwd], ctx);
@@ -112,10 +112,10 @@ test('list sorts commands alphabetically by name, not by filename', () => {
 test('a prompt file missing description: is listed with an empty description, not a crash', () => {
   const ctx = scratch();
   try {
-    writePrompt(ctx, 'doc.md', ['name: xoch-doc']);
+    writePrompt(ctx, 'record.md', ['name: xoch-record']);
     const result = runScript(SCRIPT, ['list', '--root', ctx.cwd], ctx);
     assert.strictEqual(result.status, 0);
-    assert.match(result.stdout, /xoch-doc - $/m);
+    assert.match(result.stdout, /xoch-record - $/m);
   } finally {
     cleanup(ctx);
   }
@@ -124,10 +124,10 @@ test('a prompt file missing description: is listed with an empty description, no
 test('a prompt file missing name: falls back to its filename', () => {
   const ctx = scratch();
   try {
-    writePrompt(ctx, 'doc.md', ['description: Docs command']);
+    writePrompt(ctx, 'record.md', ['description: Docs command']);
     const result = runScript(SCRIPT, ['list', '--root', ctx.cwd], ctx);
     assert.strictEqual(result.status, 0);
-    assert.match(result.stdout, /doc - Docs command/);
+    assert.match(result.stdout, /record - Docs command/);
   } finally {
     cleanup(ctx);
   }
@@ -150,15 +150,15 @@ test('a prompt file with no frontmatter at all is listed without crashing', () =
 test('list --json prints a sorted array of {name, description, file}', () => {
   const ctx = scratch();
   try {
-    writePrompt(ctx, 'doc.md', ['name: xoch-doc', 'description: Docs command']);
+    writePrompt(ctx, 'record.md', ['name: xoch-record', 'description: Docs command']);
     writePrompt(ctx, 'spec.md', ['name: xoch-spec', 'description: Spec command']);
     const result = runScript(SCRIPT, ['list', '--root', ctx.cwd, '--json'], ctx);
     assert.strictEqual(result.status, 0);
     const data = JSON.parse(result.stdout);
     assert.strictEqual(data.length, 2);
-    assert.deepStrictEqual(data.map((d) => d.name), ['xoch-doc', 'xoch-spec']);
+    assert.deepStrictEqual(data.map((d) => d.name), ['xoch-record', 'xoch-spec']);
     assert.strictEqual(data[0].description, 'Docs command');
-    assert.strictEqual(data[0].file, 'doc.md');
+    assert.strictEqual(data[0].file, 'record.md');
   } finally {
     cleanup(ctx);
   }
@@ -183,7 +183,7 @@ test('omitting --root defaults to the prompts/ directory next to bin/', () => {
     assert.strictEqual(result.status, 0);
     const data = JSON.parse(result.stdout);
     const names = data.map((d) => d.name);
-    assert.ok(names.includes('xoch-doc'));
+    assert.ok(names.includes('xoch-record'));
     assert.ok(names.includes('xoch-help'));
   } finally {
     cleanup(ctx);

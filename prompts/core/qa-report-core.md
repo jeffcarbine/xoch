@@ -128,4 +128,4 @@ Then end with the next step. A QA job is closed before follow-up work starts, so
 
 - Never edit source files here, and never start the patch or new job from here. Patching happens only during a phase's triage step.
 - Never report a case as passing without a recorded result.
-- Never route a QA job to `xoch-doc`.
+- Never route a QA job to `xoch-record`.

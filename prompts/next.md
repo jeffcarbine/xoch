@@ -43,7 +43,7 @@ xoch job close --job "[job-id]"
 
 On success the helper writes `closure.md`, clears the pointer, and marks the job Complete in the arc's membership.
 
-If it refuses, relay its unmet conditions, route to whatever fixes them (`xoch-do` for unfinished phases or review, `xoch-doc` for documentation status), and stop. Do not open the next job; the engineer re-runs `xoch-next` once the gate is satisfied.
+If it refuses, relay its unmet conditions, route to whatever fixes them (`xoch-do` for unfinished phases or review, `xoch-record` for documentation status), and stop. Do not open the next job; the engineer re-runs `xoch-next` once the gate is satisfied.
 
 ## Step 4: Open The Next Job
 

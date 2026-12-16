@@ -12,7 +12,7 @@ Recovery reference for agents that do not already know Xoch's job model.
 Xoch tracks focused software work as jobs. The normal flow is:
 
 ```text
-xoch-open -> xoch-do -> xoch-doc -> xoch-close
+xoch-open -> xoch-do -> xoch-record -> xoch-close
 ```
 
 `xoch-do` covers implementation, phase review/advance, and the final job-level review as three internal steps (`implement`, `advance`, `final_review`) rather than three separate commands -- see Step Tracking below.
@@ -61,7 +61,7 @@ A bundled skill never decides or writes a step name itself for a mechanical tran
 
 - `xoch job step-advance --job ID` for a step-only transition with no phase-index bookkeeping and no outcome to judge: `title`->`spec`, `spec`->`plan`, `implement`->`advance`.
 - `xoch phase advance --job ID --phase N` for any transition that crosses a phase boundary (entering phase 1 from `plan`, moving `advance`->`implement` into the next phase, or `advance`->`final_review` once `current_phase` reaches `phase_count`) -- it takes the next phase's details from the phases document and also sets `current_step` as part of updating phase state. `job step-advance` refuses to move past `plan` or `advance` for this reason; use `phase advance` there instead.
-- Leaving `final_review` is not mechanical -- it depends on the review's outcome (pass routes to `xoch-doc`, a failing review routes back into implementation), so `job step-advance` refuses it too. `review-core.md`'s own state update sets `current_step` directly as part of recording that judgment.
+- Leaving `final_review` is not mechanical -- it depends on the review's outcome (pass routes to `xoch-record`, a failing review routes back into implementation), so `job step-advance` refuses it too. `review-core.md`'s own state update sets `current_step` directly as part of recording that judgment.
 
 ## Arcs
 

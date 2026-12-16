@@ -9,7 +9,7 @@ Thank you for improving Xoch. Xoch is a prompt-first workflow package, so most c
 Use Xoch to work on Xoch:
 
 ```text
-xoch-open -> xoch-do -> xoch-doc -> xoch-close
+xoch-open -> xoch-do -> xoch-record -> xoch-close
 ```
 
 Job guidance should target the resolved Xoch storage root's `work/` directory — `~/.xoch/projects/<slug>/work/` by default (centralized storage), or `.xoch/work/` when `storage.mode` is `in-repo` (`xoch config set storage.mode in-repo`, or hand-edit `~/.xoch/config.json`). Resolve it with `xoch config root`.
@@ -95,7 +95,7 @@ Update docs when behavior changes:
 - `prompts/README.md` for command inventory and prompt behavior
 - `CONTRIBUTING.md` for contributor workflow
 
-Use `xoch-doc` when documentation freshness is the work.
+Use `xoch-record` when documentation freshness is the work.
 
 ---
 
@@ -197,7 +197,7 @@ Releases are published from `main` by `.github/workflows/release.yml`. Pull requ
 
 To release:
 
-1. Bump `version` in `package.json`. In a Xoch job, `xoch-doc` applies the spec's Version Impact.
+1. Bump `version` in `package.json`. In a Xoch job, `xoch-record` applies the spec's Version Impact.
 2. Add a matching `## [x.y.z] - YYYY-MM-DD` entry to `CHANGELOG.md`. Its notes become the GitHub Release notes.
 3. Merge to `main`.
 
