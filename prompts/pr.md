@@ -57,11 +57,18 @@ Use the active job evidence to produce exactly one title and one Markdown descri
 
 **Description requirements:**
 
-- Include `## What was done?` with a brief, evidence-backed summary of changes in the branch.
-- Include `## How to test` with actionable validation steps.
+There is no required template or section headings. Write for a reviewer who knows the codebase and the stack:
+
+- Be concise and direct. No flowery language, filler, hype, or restating the title.
+- Assume technical knowledge. Do not explain standard concepts, tools, or patterns.
+- Cover every change in the branch, and for each one say why it was made. The why matters more than the what; a reviewer can read the diff for the what.
+- Scale length to the change. A one-line fix may need a single sentence. A large change may need a few short paragraphs or a grouped list. When in doubt, cut.
+- Add structure (a list, a short heading) only when it makes a larger description easier to scan.
+- Include how to verify the change only when a reviewer would not know how from the diff, for example a manual step, a migration, or a non-obvious command.
   - Prefer recorded commands and results when they exist.
-  - Otherwise derive reviewer steps from implemented behavior and acceptance criteria without claiming they have already been run.
-  - If evidence cannot support actionable steps, ask the engineer rather than producing generic or invented instructions.
+  - Otherwise derive steps from implemented behavior and acceptance criteria without claiming they have already been run.
+  - If evidence cannot support accurate steps, ask the engineer rather than producing generic or invented instructions.
+- Call out anything a reviewer must not miss: breaking changes, follow-up work, or known gaps.
 - Do not add attribution to the model used or the company that provides it, such as a `Generated with` footer or `Co-Authored-By` lines.
 
 Return the result as two independently copyable `bash` code blocks, without extra commentary after the description. The title block contains only the title; the description block contains the complete Markdown description:
@@ -74,11 +81,7 @@ Title:
 
 Description:
 ```bash
-## What was done?
-[brief evidence-backed summary]
-
-## How to test
-- [actionable validation step]
+[concise description: every change and why it was made]
 ```
 ````
 
