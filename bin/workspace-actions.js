@@ -14,6 +14,8 @@ function usage() {
   console.log('  workspace-actions.js add --name NAME --path PATH [--map PATH] [--replace]');
   console.log('  workspace-actions.js remove --name NAME [--map PATH]');
   console.log('  workspace-actions.js validate [--map PATH] [--json]');
+  console.log('  workspace-actions.js check [--path PATH] [--name NAME] [--map PATH] [--json]');
+  console.log('  workspace-actions.js rename --from NAME --to NAME [--map PATH]');
   console.log('');
   console.log('The workspace map is machine-local. Its default path is:');
   console.log('  ~/.xoch/workspace-map.json');
@@ -58,9 +60,88 @@ function writeMap(mapPath, data) {
   fs.renameSync(temp, mapPath);
 }
 
+const NAME_PATTERN = /^[A-Za-z0-9._-]+$/;
+
+// Refuses a project name the map can't hold, with a usage-error exit.
+function requireValidName(name) {
+  if (!NAME_PATTERN.test(name)) failWith('project names may contain only letters, numbers, dots, underscores, and hyphens');
+}
+
+/**
+ * Turns a folder name into a usable project name by replacing every run of
+ * disallowed characters with a hyphen (`My App` -> `My-App`).
+ * @param {string} name - Raw folder or requested name.
+ * @returns {string} A name made only of allowed characters.
+ */
+function cleanName(name) {
+  return name.replace(/[^A-Za-z0-9._-]+/g, '-');
+}
+
+/**
+ * Resolves a map entry's recorded path; an entry with no path resolves
+ * like an empty string (the current directory), matching validate.
+ * @param {{path?: string}} entry - A workspace map entry.
+ * @returns {string} Absolute path.
+ */
+function entryPath(entry) {
+  return path.resolve(String(entry.path || ''));
+}
+
+/**
+ * Proposes a free name for a project whose preferred name is taken:
+ * first parent-folder-plus-name (`~/dev/project` -> `dev-project`), then
+ * `name-2`, `name-3`, and so on.
+ * @param {string} name - The taken name.
+ * @param {string} projectPath - Absolute path of the project being mapped.
+ * @param {object} projects - Current map entries keyed by name.
+ * @returns {string} A name not present in `projects`.
+ */
+function suggestName(name, projectPath, projects) {
+  const parentName = `${cleanName(path.basename(path.dirname(projectPath)))}-${name}`;
+  if (!(parentName in projects)) return parentName;
+  let n = 2;
+  while (`${name}-${n}` in projects) n += 1;
+  return `${name}-${n}`;
+}
+
+/**
+ * Classifies how a folder relates to the map without changing it:
+ * `mapped` (its name points at it), `path_mapped_elsewhere` (another name
+ * points at it), `name_conflict` (its name points elsewhere), or
+ * `unmapped`.
+ * @param {object} projects - Current map entries keyed by name.
+ * @param {string} name - The name the folder would be mapped under.
+ * @param {string} projectPath - Absolute folder path.
+ * @returns {{state: string, name: string, path: string, existing: ?{name: string, path: string}, suggested_name: ?string}}
+ */
+function checkProject(projects, name, projectPath) {
+  const result = { state: 'unmapped', name, path: projectPath, existing: null, suggested_name: name };
+  const own = projects[name];
+  if (own && entryPath(own) === projectPath) {
+    return { ...result, state: 'mapped', suggested_name: null };
+  }
+  const elsewhere = Object.keys(projects).find((other) => entryPath(projects[other]) === projectPath);
+  if (elsewhere) {
+    return { ...result, state: 'path_mapped_elsewhere', existing: { name: elsewhere, path: projects[elsewhere].path }, suggested_name: null };
+  }
+  if (own) {
+    return { ...result, state: 'name_conflict', existing: { name, path: own.path }, suggested_name: suggestName(name, projectPath, projects) };
+  }
+  return result;
+}
+
+function describeCheck(result) {
+  switch (result.state) {
+    case 'mapped': return `${result.name} is mapped to ${result.path}`;
+    case 'path_mapped_elsewhere': return `${result.path} is already mapped as ${result.existing.name}`;
+    case 'name_conflict': return `${result.name} is already mapped to ${result.existing.path}; suggested name: ${result.suggested_name}`;
+    default: return `${result.name} is not mapped; suggested name: ${result.suggested_name}`;
+  }
+}
+
 function main(argv) {
   const command = argv[0];
-  if (!['list', 'add', 'remove', 'validate'].includes(command)) {
+  if (!['list', 'add', 'remove', 'validate', 'check', 'rename'].includes(command)) {
     if (command === '--help' || command === '-h') { usage(); return; }
     if (!command) { usage(); process.exit(2); }
     die(`unknown command: ${command}`);
@@ -87,13 +168,13 @@ function main(argv) {
     }
   } else if (command === 'add') {
     if (!name.trim()) failWith('--name is required');
-    if (!/^[A-Za-z0-9._-]+$/.test(name)) failWith('project names may contain only letters, numbers, dots, underscores, and hyphens');
+    requireValidName(name);
     if (!projectPath.trim()) failWith('--path is required');
 
     const expanded = path.resolve(projectPath);
     if (!fs.existsSync(expanded) || !fs.statSync(expanded).isDirectory()) failWith(`project path does not exist: ${expanded}`, 1);
     const existing = projects[name];
-    if (existing && path.resolve(String(existing.path || '')) !== expanded && !replace) {
+    if (existing && entryPath(existing) !== expanded && !replace) {
       failWith(`${name} already maps to ${existing.path}; pass --replace after engineer confirmation`, 1);
     }
 
@@ -106,6 +187,23 @@ function main(argv) {
     delete projects[name];
     writeMap(mapPath, data);
     console.log(`Workspace project removed: ${name}`);
+  } else if (command === 'check') {
+    const expanded = path.resolve(projectPath || '.');
+    if (!fs.existsSync(expanded) || !fs.statSync(expanded).isDirectory()) failWith(`project path does not exist: ${expanded}`, 1);
+    const result = checkProject(projects, cleanName(name || path.basename(expanded)), expanded);
+    console.log(jsonMode ? prettyGenerate(result) : describeCheck(result));
+  } else if (command === 'rename') {
+    const from = flags.from || '';
+    const to = flags.to || '';
+    if (!from.trim()) failWith('--from is required');
+    if (!to.trim()) failWith('--to is required');
+    requireValidName(to);
+    if (!(from in projects)) failWith(`workspace project not found: ${from}`, 1);
+    if (to in projects) failWith(`${to} is already mapped to ${projects[to].path}`, 1);
+    projects[to] = projects[from];
+    delete projects[from];
+    writeMap(mapPath, data);
+    console.log(`Workspace project renamed: ${from} -> ${to}`);
   } else if (command === 'validate') {
     const errors = [];
     const seenPaths = {};
@@ -137,4 +235,4 @@ if (isMainModule(import.meta.url)) {
   main(process.argv.slice(2));
 }
 
-export { main, loadMap, writeMap };
+export { main, loadMap, writeMap, checkProject, suggestName, cleanName };

@@ -478,6 +478,17 @@ xoch workspace list [--map PATH] [--json]
 xoch workspace add --name NAME --path PATH [--map PATH] [--replace]
 xoch workspace remove --name NAME [--map PATH]
 xoch workspace validate [--map PATH] [--json]
+xoch workspace check [--path PATH] [--name NAME] [--map PATH] [--json]
+xoch workspace rename --from NAME --to NAME [--map PATH]
 ```
 
 Default map path: `~/.xoch/workspace-map.json`.
+
+`check` reports how a folder (default: the current one) relates to the map without changing it. The name defaults to the folder name, with disallowed characters replaced by hyphens. `state` is one of:
+
+- `mapped` -- the name points at this folder.
+- `unmapped` -- neither the name nor the folder is in the map; `suggested_name` is the name.
+- `name_conflict` -- the name points at another folder, shown in `existing`; `suggested_name` is a free alternative: parent folder plus name (`~/dev/project` -> `dev-project`), then `project-2`, `project-3`, and so on.
+- `path_mapped_elsewhere` -- the folder is already mapped under the name in `existing`.
+
+A missing folder exits 1. `rename` moves an entry to a new name and keeps its path. It refuses (exit 1) when the old name is not mapped or the new name is taken, and exits 2 when a name is missing or invalid.
