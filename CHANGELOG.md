@@ -4,6 +4,27 @@ All notable changes to Xoch are documented here. The format is based on [Keep a 
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-18
+
+### Added
+
+- `xoch-commit`: generate a commit message, commit, or commit and push the current changes whenever you ask, with or without an active job. It follows `git.behavior`, asks when that is `none`, and takes `generate`, `commit`, or `push` as an argument to override it. It won't commit over an in-progress merge or rebase, never stages likely secrets, and never forces a push or skips hooks.
+- `xoch-recap`: a read-only recap of a job from its start to its current step, or in full once finished: goal, scope, how each acceptance criterion turned out, what each phase changed, decisions and revisions, and review and documentation status. Pass a job ID, or choose from the project's jobs; archived jobs are read without restoring them.
+- `xoch job list` lists every job in the project, live and archived, newest first.
+- `xoch workspace check` reports whether a folder is in the workspace map, and suggests a free name when its name is taken. `xoch workspace rename` renames a map entry.
+- `xoch storage relocate` moves a project folder together with its Xoch data, current-job pointer, and workspace map entry, undoing everything if a step fails. `--dry-run` shows the plan first.
+
+### Changed
+
+- Renamed `xoch-trace` to `xoch-debug` and `xoch-roadmap` to `xoch-status`. Behavior is unchanged. New handoffs from `xoch-debug` use the source `debug`; handoffs saved earlier as `trace` still list, read, and claim.
+- `xoch-open` now adds the project to the workspace map whenever it opens, reopens, or resumes a job. If the project's name is taken by another folder, it shows both and suggests a fix: approve it, rename either entry, or relocate the project's folder.
+
+### Removed
+
+- `xoch-map`. `xoch-open` maps projects automatically, and the `xoch workspace` and `xoch dependency` CLIs remain for direct use.
+
+Run `xoch init` to install the new commands and remove `xoch-trace`, `xoch-roadmap`, and `xoch-map`. A paused workflow or job whose next step still names one of them should be continued with `xoch-debug`, `xoch-status`, or `xoch-open`.
+
 ## [1.1.1] - 2026-12-16
 
 ### Changed
@@ -50,7 +71,8 @@ First public release on npm.
 - Multi-project jobs spanning several repositories.
 - `xoch` CLI for configuration (`xoch config`) and validated job, arc, and phase state.
 
-[Unreleased]: https://github.com/jeffcarbine/xoch/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/jeffcarbine/xoch/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/jeffcarbine/xoch/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/jeffcarbine/xoch/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/jeffcarbine/xoch/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/jeffcarbine/xoch/compare/v1.0.0...v1.0.2

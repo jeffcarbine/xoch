@@ -209,7 +209,7 @@ Settings live in `~/.xoch/config.json` and are edited with `xoch config` (intera
 - **`storage.mode`** -- where Xoch keeps its files: `centralized` (default, `~/.xoch/projects/<project-slug>/`) or `in-repo` (`.xoch/` inside each repository). Switching moves every known repo's data, previewing first and changing nothing on a collision.
 - **`coverage.strictness`** -- whether the 100%-coverage gate blocks closing a job (`required`) or reports gaps for you to accept (`recommended`, default).
 - **`conventions.strictness`** -- whether conventions findings block review (`required`) or are advisory (`recommended`, default).
-- **`git.behavior`** -- what `xoch-do`'s `advance` step does with git changes: ask (default), generate a message, commit, push, or nothing.
+- **`git.behavior`** -- what `xoch-do`'s `advance` step and `xoch-commit` do with git changes: ask (default), generate a message, commit, push, or nothing. `xoch-commit` asks instead of doing nothing when it is `none`, and an argument (`xoch-commit push`) overrides it.
 - **`tokenBudgets.<skill>`** -- per-skill read budgets that keep the agent from loading more context than a step needs. Reading past a budget requires your explicit waiver. Review them with `xoch config budgets`.
 
 See [bin/README.md](bin/README.md#configjs) for every value and the file's full shape.
