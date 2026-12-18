@@ -29,7 +29,7 @@ open -> do -> record -> close
 
 | Command | Purpose | Primary Output |
 |---|---|---|
-| `open` | Open a fresh job (offering pending handoffs from discovery, debug, or QA as source requirements), reopen a closed one, set up an arc, or resume paused/archived work -- then carry it through `spec` and `plan`. | `.xoch/work/current.json`, job `state.json`, `spec.md`, `plan.md`, `phases.json` |
+| `open` | Open a fresh job (offering pending handoffs from discovery, debug, or QA as source requirements), reopen a closed one, set up an arc, or resume paused/archived work -- then carry it through `spec` and `plan`. Each entry mode makes sure the project is in the workspace map, settling name conflicts with the engineer (approve a suggested name, rename either entry, or relocate the folder with `xoch storage relocate`). | `.xoch/work/current.json`, job `state.json`, `spec.md`, `plan.md`, `phases.json` |
 | `do` | Do whatever the current step calls for: implement the current phase, review and advance it, and run the final quality-gate review once every phase is done. Routes by `job_type` to `standard-job-core.md` or `qa-job-core.md`. | standard: source changes, test evidence, phase snapshots, job `review.md`; QA: case results, triaged patches, `qa-report.md` |
 | `record` | Create, refresh, repair, or validate docs, and apply the spec's Version Impact (version bump and changelog entry); a required stop after a passing review. | updated docs, `documentation_status` in job state |
 | `close` | Close a completed job or an arc through the gated `xoch job close` / `xoch arc close` helpers. | job `closure.md`, cleared current pointer |
@@ -84,8 +84,8 @@ Arcs reference job IDs. They do not contain nested job folders. `xoch arc job-mo
 | `commit` | Draft a commit message, commit, or commit and push the current changes on demand, with or without an active job. An argument (`generate`, `commit`, `push`) overrides `git.behavior`; a configured `none` asks, since running the command is the request. Uses the same choice text and message rules as `do`'s `advance` step. |
 | `pr` | Generate an evidence-backed pull request title and body for the active job. |
 | `review` | Review the current branch against its base branch for convention violations and overlooked bugs, and draft PR comments on request. Read-only; works with or without an active job. |
-| `map` | Maintain the local workspace map and resolve project dependencies. |
 | `status` | Show active workflow, current progress, and upcoming phase contents without changing state. |
+| `recap` | Recap one job from its start to its current step, or in full once finished: goal, scope, acceptance outcomes, what each phase changed, decisions and revisions, review and docs status. Takes a job ID (active, closed, or archived); with none it recaps the active job, or lists the project's jobs (`xoch job list`) and asks. Read-only; reads archived jobs in place without restoring them. |
 | `discovery` | Resolve material product, domain, API, design, or implementation unknowns. |
 | `debug` | Investigate defects or unclear symptoms before changing code. |
 | `patch` | Handle focused small or urgent fixes. |
@@ -111,7 +111,6 @@ debug.md
 discovery.md
 do.md
 help.md
-map.md
 meow.md
 next.md
 open.md
@@ -119,6 +118,7 @@ patch.md
 pause.md
 pr.md
 qa.md
+recap.md
 record.md
 review.md
 revise.md
@@ -247,7 +247,7 @@ Use `storage-root.md` wherever a prompt names `[xoch-root]`. It renders the conf
 
 Use `project-routing.md` in commands that read or write active job artifacts. It routes optional multi-project jobs through their canonical primary context and requires guarded synchronization after shared writes.
 
-Use `workflow-boundary.md` at the start of every stateful command. It queries `current.json` and, only when a workflow is actually active, reads `workflow-boundary-core.md` for the full protocol -- blocking silent workflow replacement and permitting explicitly chained commands only after pending wrap-up succeeds. `managed-workflow.md` gives discovery, sidebar, debug, record, and map a common begin/resume/complete lifecycle.
+Use `workflow-boundary.md` at the start of every stateful command. It queries `current.json` and, only when a workflow is actually active, reads `workflow-boundary-core.md` for the full protocol -- blocking silent workflow replacement and permitting explicitly chained commands only after pending wrap-up succeeds. `managed-workflow.md` gives discovery, sidebar, debug, and record a common begin/resume/complete lifecycle.
 
 Use `behavior-tests.md` in `implement-core.md`/`plan-core.md`. It sets the write-tests-first, confirm-red, coverage-backfill-is-different discipline. Use `coverage-gate.md` in `plan-core.md`/`review-core.md`; `patch.md` states its own coverage-waiver rule. It sets the 100%-by-default, non-waivable-outside-`xoch-patch` coverage rule and the narrow documented-exception mechanism for a branch proven both non-removable and non-fake-testable.
 
@@ -305,7 +305,7 @@ A QA job (`job_type: qa`) tests a running feature against planned cases instead 
 | build / implement / audit | do |
 | finalize / ship | close |
 | context | work or doc, depending on meaning |
-| workspace | map |
+| map (as a command) | workspace (maintained by `open`) |
 | trace / investigate | debug |
 | hotfix | patch |
 | replan / respec | revise |
@@ -328,6 +328,7 @@ Older command names were merged into the current set or renamed. `xoch init` rem
 | `doc` | `record` |
 | `trace` | `debug` |
 | `roadmap` | `status` |
+| `map` | `open` (maps the project as it opens a job) |
 
 `next` and `review` are reused names: `next` used to advance a phase and now moves an arc from one job to the next; `review` used to run the final review, which is now `do`'s `final_review` step, and is now the on-demand branch review.
 

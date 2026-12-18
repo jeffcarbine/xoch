@@ -69,13 +69,7 @@ xoch config
 
 Walks through the default configuration: storage location, coverage strictness, git behavior, and token budgets. See [Configuration](#configuration).
 
-Optionally, open your agent in each directory that contains projects you intend to work in and run:
-
-```text
-/xoch-map
-```
-
-This builds a map of where your projects live, so Xoch can resolve cross-project dependencies and do cross-project work without tracking projects down every time.
+You don't need to register projects by hand: each time `xoch-open` opens a job, it adds the project to a machine-local map of where your projects live (`~/.xoch/workspace-map.json`), so Xoch can resolve cross-project dependencies and do cross-project work without tracking projects down. If the project's name is already taken by another folder, it suggests a fix and lets you approve it, rename either entry, or rename the folder.
 
 ---
 
@@ -191,7 +185,7 @@ xoch-qa -> xoch-do (once per QA phase, then the report) -> xoch-close
 | `xoch-patch` | Make a small, bounded fix without the full spec/plan lifecycle. |
 | `xoch-conventions` | Generate the project's documented coding conventions, or validate files against them. |
 | `xoch-status` | Show progress and remaining phases without changing anything. |
-| `xoch-map` | Maintain the local workspace map and resolve cross-project dependencies. |
+| `xoch-recap` | Recap a job from start to its current step, or in full once finished. Pass a job ID, or choose from this project's jobs. |
 | `xoch-sidebar` | Explore a related question without advancing job state. |
 | `xoch-pause` | Pause the active job; resume it later with `xoch-open`. |
 | `xoch-help` | List every Xoch command with its description. |
@@ -204,7 +198,7 @@ See [prompts/README.md](prompts/README.md) for each command's full behavior.
 
 **Conventions.** `xoch-conventions` records the coding conventions reviewers enforce but linters don't, mining them from review history (or inferring them from existing code) for you to accept, modify, or drop. Once a project has them, planning, implementation, and patches follow the rules matching the files they touch, and the final review checks every changed file. Findings are advisory by default; `conventions.strictness required` makes unresolved findings against `confirmed` rules block review. Projects without a conventions document are unaffected.
 
-**Multi-project jobs.** A job may span several repositories mapped with `xoch-map`. One primary project owns the spec, plan, and review; participants receive guarded mirrors of those artifacts. Source code, git history, and validation stay with each repository and are never copied between them.
+**Multi-project jobs.** A job may span several repositories from the workspace map that `xoch-open` maintains. One primary project owns the spec, plan, and review; participants receive guarded mirrors of those artifacts. Source code, git history, and validation stay with each repository and are never copied between them.
 
 ---
 

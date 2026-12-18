@@ -36,4 +36,5 @@ Do not read a core file for a step you are not on.
 The response stops only when:
 
 - `plan` enters phase 1 and prints `Ready for next step: \`xoch-do\``; a fresh invocation is required
-- a gate needs an engineer answer: the reopen/arc/resume questions or ID/title confirmation in `open-core.md`, the discovery question in `spec-core.md`, or either step's accept/modify gate
+- Project Mapping relocated the project folder and prints `Ready for next step: \`xoch-open\``; the engineer reopens their agent in the new folder
+- a gate needs an engineer answer: the reopen/arc/resume questions, ID/title confirmation, or a Project Mapping conflict question in `open-core.md`, the discovery question in `spec-core.md`, or either step's accept/modify gate

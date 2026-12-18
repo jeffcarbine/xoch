@@ -51,4 +51,4 @@ When documentation work is complete, put status, targets, and caveats first. Unl
 {{xoch-partial:next-step-choice.md command_a="xoch-pr" command_b="xoch-close"}}
 ```
 
-This is a routing line, not an in-session action; either command needs its own fresh invocation. When the engineer already stated which they want, or `doc-check-core.md` routes elsewhere (`xoch-do` or `xoch-map`), end with `{{xoch-partial:next-step.md command="..."}}` instead.
+This is a routing line, not an in-session action; either command needs its own fresh invocation. When the engineer already stated which they want, or `doc-check-core.md` routes elsewhere (`xoch-do`), end with `{{xoch-partial:next-step.md command="..."}}` instead.
