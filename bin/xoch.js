@@ -49,6 +49,7 @@ const STANDALONE_MODULES = {
   'token-estimator': ['./token-estimator.js', 'main'],
   help: ['./help-actions.js', 'main'],
   workspace: ['./workspace-actions.js', 'main'],
+  storage: ['./storage-relocate.js', 'main'],
 };
 
 function usage() {
@@ -73,6 +74,7 @@ function usage() {
   xoch token-estimator ...
   xoch help ...
   xoch workspace ...
+  xoch storage relocate --to PATH [--from PATH] [--dry-run] [--json]
   xoch --version                                                  Print the installed package version
   xoch -h, --help                                                 Print this usage`);
 }

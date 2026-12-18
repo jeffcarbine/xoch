@@ -476,6 +476,23 @@ formatter configs at the repo root. Bots are excluded unless `--include-bots`. A
 unauthenticated, or failing `gh` is reported in `gh_reason`, never as an error. Author and reviewer
 names never appear in the output. Usage errors exit 2; running outside a git repository exits 1.
 
+### `storage-relocate.js`
+
+Move a project folder together with the Xoch data tied to its path, so renaming a repository doesn't strand its jobs. `xoch-open` runs it when the engineer chooses to rename the folder to resolve a workspace-map name conflict.
+
+```text
+xoch storage relocate --to PATH [--from PATH] [--dry-run] [--json]
+```
+
+`--from` defaults to the current folder; a relative `--to` resolves against it. Before anything moves, it refuses (exit 1, nothing changed) when the source isn't a folder, the target exists, the target's parent is missing, the new centralized data folder name is taken, or any live or archived job under the project's storage root has `projects.json` (multi-project scopes record absolute paths; the jobs are listed). Then, in order:
+
+1. Rename the folder.
+2. Centralized storage only: move `~/.xoch/projects/[old-slug]/` to `[new-slug]/` (skipped when the slug is unchanged) and record the new path in its `repo.json`.
+3. Update workspace map entries whose path is the old folder.
+4. Centralized storage only: rewrite the current-job pointer's `job.directory` when it points into the moved data folder.
+
+In-repo storage carries `.xoch/` with the folder, so only steps 1 and 3 apply. If a step fails, the completed steps are undone in reverse and the command exits 1; if an undo also fails, the error names it and asks for both folders to be checked by hand. `--dry-run` prints the plan without changing anything; `--json` prints `from`, `to`, `dry_run`, and the steps. Any shell or agent session working inside the old folder must restart from the new path. `storage-migrate.js` is separate: it moves data between storage modes.
+
 ### `workspace-actions.js`
 
 Maintain the machine-local project-name-to-repository-path map that `xoch dependency` and
