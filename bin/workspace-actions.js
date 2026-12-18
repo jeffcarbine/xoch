@@ -1,6 +1,11 @@
 #!/usr/bin/env node
 'use strict';
 
+// The machine-local workspace map (~/.xoch/workspace-map.json) records
+// where each project lives on this machine, so multi-project jobs and
+// `xoch dependency` can resolve projects by name. It holds absolute paths,
+// so it stays out of every repository; xoch-open keeps it current.
+
 import fs from 'fs';
 import path from 'path';
 import os from 'os';

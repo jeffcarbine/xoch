@@ -34,17 +34,19 @@ git log --oneline @{u}..HEAD
 
 ### Step 3: Decide The Action
 
-An argument or the engineer's message decides first: `generate`, `commit`, or `push` (as in `xoch-commit push`) selects that action without asking.
+There are four actions, `[G]`enerate, `[C]`ommit, commit and `[P]`ush, or `[N]`othing, defined by the answers to this question:
+
+{{xoch-partial:commit-ask.md changes="the changes chosen in Step 2"}}
+
+An argument or the engineer's message decides first: `generate`, `commit`, or `push` (as in `xoch-commit push`) selects `[G]`, `[C]`, or `[P]` without asking.
 
 Otherwise, follow the configured `git.behavior`:
 
 {{xoch-config:git.behavior
-generate="Your configured behavior is `generate`: use Generate without asking."
-commit="Your configured behavior is `commit`: use Commit without asking."
-push="Your configured behavior is `push`: use Push without asking."
-default="Ask the engineer once. This includes a configured `none`: running this command is itself the request to do something with git.
-
-{{xoch-partial:commit-ask.md changes="the changes chosen in Step 2"}}"
+generate="Your configured behavior is `generate`: use `[G]` without asking."
+commit="Your configured behavior is `commit`: use `[C]` without asking."
+push="Your configured behavior is `push`: use `[P]` without asking."
+default="Ask the question above once. This includes a configured `none`: running this command is itself the request to do something with git."
 }}
 
 ### Step 4: Draft And Act
@@ -53,10 +55,7 @@ Draft the message from the changes chosen in Step 2. With an active job, also re
 
 {{xoch-partial:commit-message.md}}
 
-- **Generate:** print the drafted message and stop there. Do not run `git add`, `git commit`, or `git push`; the engineer commits manually.
-- **Commit:** stage the chosen changes, commit them with the drafted message, and report the commit hash and subject. Do not push.
-- **Push:** as Commit, then push the current branch to its configured upstream and report the pushed branch. If the branch has no upstream, do not set one on your own: report it and ask the engineer how to proceed.
-- **Nothing:** leave the changes as they are.
+Then act on the chosen action as Step 3 defines it. When reporting a commit, give its hash and subject. Before a push, if the branch has no upstream, do not set one on your own: report it and ask the engineer how to proceed.
 
 For a multi-project job, run Steps 1-4 separately in each repository with changes. Never combine repository histories or claim one push covers another.
 
