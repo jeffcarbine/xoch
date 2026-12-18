@@ -97,14 +97,7 @@ push="Do not ask the engineer what to do with git. Stage this phase's changes, c
 none="Do not ask the engineer what to do with git, and do not commit or push: leave the changes for the engineer."
 default="Ask the engineer once, after reporting git state per touched project for a multi-project phase:
 
-```text
-Git changes detected. What would you like me to do? [G]enerate a commit message, [C]ommit, commit and [P]ush, or [N]othing?
-```
-
-- `[G]` -- print the drafted message and stop there. Do not run `git add`, `git commit`, or `git push`; the engineer commits manually.
-- `[C]` -- stage this phase's changes, commit them with the drafted message, and report the commit. Do not push.
-- `[P]` -- as `[C]`, then push the current branch to its configured upstream and report the pushed branch.
-- `[N]` -- do not commit or push."
+{{xoch-partial:commit-ask.md changes="this phase's changes"}}"
 }}
 
 When drafting a commit message:

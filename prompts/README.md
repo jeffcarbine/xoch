@@ -81,6 +81,7 @@ Arcs reference job IDs. They do not contain nested job folders. `xoch arc job-mo
 | Command | Purpose |
 |---|---|
 | `qa` | Open a QA job (`job_type: qa`) and carry it through `title` -> `intake` -> `plan`. See [QA Jobs](#qa-jobs). |
+| `commit` | Draft a commit message, commit, or commit and push the current changes on demand, with or without an active job. An argument (`generate`, `commit`, `push`) overrides `git.behavior`; a configured `none` asks, since running the command is the request. Uses the same choice text and message rules as `do`'s `advance` step. |
 | `pr` | Generate an evidence-backed pull request title and body for the active job. |
 | `review` | Review the current branch against its base branch for convention violations and overlooked bugs, and draft PR comments on request. Read-only; works with or without an active job. |
 | `map` | Maintain the local workspace map and resolve project dependencies. |
@@ -104,6 +105,7 @@ Expected top-level prompt files:
 
 ```text
 close.md
+commit.md
 conventions.md
 debug.md
 discovery.md
@@ -134,6 +136,7 @@ partials/arc-evidence.md
 partials/arc-signals.md
 partials/behavior-tests.md
 partials/budget-check.md
+partials/commit-ask.md
 partials/commit-message.md
 partials/context-economy.md
 partials/conventions-check.md
@@ -254,7 +257,7 @@ Use `conventions-check.md` wherever a prompt plans or writes code, or checks cod
 
 Use `arc-signals.md` wherever a prompt decides whether work is one job or an arc (`open-core.md`, `spec-core.md`), so both apply the same signals.
 
-Use `commit-message.md` wherever a prompt drafts a commit message (`advance-core.md`, once, outside its `git.behavior` marker). It sets the message source, shape, and the no-identifiers, no-attribution, no-mid-sentence-line-break rules. A partial nested inside a `{{xoch-config:...}}` value must contain no `"` or `}}`.
+Use `commit-message.md` wherever a prompt drafts a commit message (`advance-core.md` and `commit.md`, once each, outside their `git.behavior` markers). Use `commit-ask.md` for the [G]enerate/[C]ommit/[P]ush/[N]othing question inside a `git.behavior` marker's `default` value; its `changes` variable names what gets staged (`this phase's changes`, `the changes chosen in Step 2`). It has no trailing newline so the rendered text ends exactly where the quoted value does. It sets the message source, shape, and the no-identifiers, no-attribution, no-mid-sentence-line-break rules. A partial nested inside a `{{xoch-config:...}}` value must contain no `"` or `}}`.
 
 ## Multi-Project Jobs
 

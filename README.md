@@ -183,6 +183,7 @@ xoch-qa -> xoch-do (once per QA phase, then the report) -> xoch-close
 |---|---|
 | `xoch-revise` | Revise a job's spec, its plan, both, or an arc, behind an accept/modify gate. Pass the mode (`xoch-revise both`) to skip the mode question. |
 | `xoch-record` | Create, refresh, or validate project and feature documentation; apply version bumps and changelog entries. |
+| `xoch-commit` | Draft a commit message, commit, or commit and push the current changes on demand, with or without a job. Follows `git.behavior`; pass `generate`, `commit`, or `push` to override it. |
 | `xoch-pr` | Draft an evidence-backed pull request title and body for the active job, recent patch notes, or the branch's diff with your account of it. |
 | `xoch-review` | Review the current branch against its base branch for convention violations and overlooked bugs, and draft PR comments on request. |
 | `xoch-discovery` | Resolve unknowns before they become requirements, from engineer knowledge, local resources, and research. |
