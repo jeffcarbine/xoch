@@ -303,7 +303,7 @@ test('every standalone-script namespace reaches its module without a dispatcher 
   const namespaces = [
     'init', 'remove', 'verify', 'archive', 'generate-id', 'docs-drift', 'docs-target', 'git-state', 'gitignore',
     'coverage', 'context-sync', 'dependency', 'project-scope', 'conventions',
-    'project-commands', 'token-estimator', 'help', 'workspace',
+    'project-commands', 'token-estimator', 'help', 'workspace', 'storage',
   ];
   for (const namespace of namespaces) {
     const ctx = scratch();

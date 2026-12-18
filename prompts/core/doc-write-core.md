@@ -11,7 +11,7 @@ The write phase of `xoch-record`, loaded only by `~/.xoch/prompts/core/doc-check
 
 Repo-wide documentation lives in the root `README.md`, edited directly. Feature-local documentation belongs in a nested `README.md` beside the relevant code; the root README links to those rather than repeating them.
 
-`.xoch/docs/dependencies.json` is an optional structured dependency declaration: project names, relationship kinds, direction, contracts, and notes, never absolute machine paths. Confirm dependency project names with the engineer before writing it; `xoch-map` resolves those names locally.
+`.xoch/docs/dependencies.json` is an optional structured dependency declaration: project names, relationship kinds, direction, contracts, and notes, never absolute machine paths. Confirm dependency project names with the engineer before writing it; `xoch dependency resolve` resolves those names against the local workspace map, which `xoch-open` maintains.
 
 ## Process
 

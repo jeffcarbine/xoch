@@ -398,4 +398,231 @@ test('a custom --map path is honored instead of the default location', () => {
   }
 });
 
+// Writes a workspace map directly so check/rename tests can start from a
+// known set of entries without going through `add`.
+function seedMap(ctx, projects) {
+  const mapPath = defaultMapPath(ctx);
+  fs.mkdirSync(path.dirname(mapPath), { recursive: true });
+  const entries = {};
+  for (const [name, dir] of Object.entries(projects)) entries[name] = { path: dir, source: 'xoch-workspace', last_seen: null };
+  fs.writeFileSync(mapPath, JSON.stringify({ version: 1, updated_at: null, projects: entries }, null, 2));
+  return mapPath;
+}
+
+function makeDir(...parts) {
+  const dir = path.join(...parts);
+  fs.mkdirSync(dir, { recursive: true });
+  return dir;
+}
+
+test('checking a folder that is mapped under its own name reports it as mapped', () => {
+  const ctx = scratch();
+  try {
+    const projectDir = makeDir(ctx.cwd, 'dev', 'project');
+    seedMap(ctx, { project: projectDir });
+    const result = runScript(SCRIPT, ['check', '--path', projectDir, '--json'], ctx);
+    assert.strictEqual(result.status, 0);
+    const data = JSON.parse(result.stdout);
+    assert.strictEqual(data.state, 'mapped');
+    assert.strictEqual(data.name, 'project');
+    assert.strictEqual(data.path, projectDir);
+  } finally {
+    cleanup(ctx);
+  }
+});
+
+test('checking a folder that is not in the map reports it as unmapped and suggests its folder name', () => {
+  const ctx = scratch();
+  try {
+    const projectDir = makeDir(ctx.cwd, 'dev', 'project');
+    const result = runScript(SCRIPT, ['check', '--path', projectDir, '--json'], ctx);
+    assert.strictEqual(result.status, 0);
+    const data = JSON.parse(result.stdout);
+    assert.strictEqual(data.state, 'unmapped');
+    assert.strictEqual(data.suggested_name, 'project');
+    assert.strictEqual(data.existing, null);
+  } finally {
+    cleanup(ctx);
+  }
+});
+
+test('checking a folder whose name is already taken by another path reports a conflict, shows the other entry, and suggests a different name', () => {
+  const ctx = scratch();
+  try {
+    const other = makeDir(ctx.cwd, 'projects', 'project');
+    const projectDir = makeDir(ctx.cwd, 'dev', 'project');
+    seedMap(ctx, { project: other });
+    const result = runScript(SCRIPT, ['check', '--path', projectDir, '--json'], ctx);
+    assert.strictEqual(result.status, 0);
+    const data = JSON.parse(result.stdout);
+    assert.strictEqual(data.state, 'name_conflict');
+    assert.deepStrictEqual(data.existing, { name: 'project', path: other });
+    assert.strictEqual(data.suggested_name, 'dev-project');
+
+    const text = runScript(SCRIPT, ['check', '--path', projectDir], ctx);
+    assert.match(text.stdout, /project is already mapped to .*projects.project/);
+    assert.match(text.stdout, /suggested name: dev-project/);
+  } finally {
+    cleanup(ctx);
+  }
+});
+
+test('a conflict suggestion falls back to a numbered name when the parent-folder name is also taken', () => {
+  const ctx = scratch();
+  try {
+    const projectDir = makeDir(ctx.cwd, 'dev', 'project');
+    seedMap(ctx, {
+      project: makeDir(ctx.cwd, 'a', 'project'),
+      'dev-project': makeDir(ctx.cwd, 'b', 'project'),
+      'project-2': makeDir(ctx.cwd, 'c', 'project'),
+    });
+    const data = JSON.parse(runScript(SCRIPT, ['check', '--path', projectDir, '--json'], ctx).stdout);
+    assert.strictEqual(data.suggested_name, 'project-3');
+  } finally {
+    cleanup(ctx);
+  }
+});
+
+test('checking a folder that is mapped under a different name reports that name', () => {
+  const ctx = scratch();
+  try {
+    const projectDir = makeDir(ctx.cwd, 'dev', 'project');
+    seedMap(ctx, { 'my-project': projectDir });
+    const result = runScript(SCRIPT, ['check', '--path', projectDir, '--json'], ctx);
+    assert.strictEqual(result.status, 0);
+    const data = JSON.parse(result.stdout);
+    assert.strictEqual(data.state, 'path_mapped_elsewhere');
+    assert.deepStrictEqual(data.existing, { name: 'my-project', path: projectDir });
+
+    const text = runScript(SCRIPT, ['check', '--path', projectDir], ctx);
+    assert.match(text.stdout, /already mapped as my-project/);
+  } finally {
+    cleanup(ctx);
+  }
+});
+
+test('checking uses a given name instead of the folder name, and cleans an unusable folder name into a valid one', () => {
+  const ctx = scratch();
+  try {
+    const projectDir = makeDir(ctx.cwd, 'My App');
+    const unnamed = JSON.parse(runScript(SCRIPT, ['check', '--path', projectDir, '--json'], ctx).stdout);
+    assert.strictEqual(unnamed.name, 'My-App');
+    const named = JSON.parse(runScript(SCRIPT, ['check', '--path', projectDir, '--name', 'app', '--json'], ctx).stdout);
+    assert.strictEqual(named.name, 'app');
+    assert.strictEqual(named.suggested_name, 'app');
+
+    const text = runScript(SCRIPT, ['check', '--path', projectDir], ctx);
+    assert.match(text.stdout, /My-App is not mapped/);
+  } finally {
+    cleanup(ctx);
+  }
+});
+
+test('checking a mapped folder in text mode says it is mapped', () => {
+  const ctx = scratch();
+  try {
+    const projectDir = makeDir(ctx.cwd, 'project');
+    seedMap(ctx, { project: projectDir });
+    const text = runScript(SCRIPT, ['check', '--path', projectDir], ctx);
+    assert.match(text.stdout, /project is mapped to /);
+  } finally {
+    cleanup(ctx);
+  }
+});
+
+test('checking defaults to the current folder when no path is given', () => {
+  const ctx = scratch();
+  try {
+    const data = JSON.parse(runScript(SCRIPT, ['check', '--json'], ctx).stdout);
+    assert.strictEqual(data.path, fs.realpathSync(ctx.cwd));
+    assert.strictEqual(data.state, 'unmapped');
+  } finally {
+    cleanup(ctx);
+  }
+});
+
+test('checking a folder that does not exist fails', () => {
+  const ctx = scratch();
+  try {
+    const result = runScript(SCRIPT, ['check', '--path', path.join(ctx.cwd, 'missing')], ctx);
+    assert.strictEqual(result.status, 1);
+    assert.match(result.stderr, /project path does not exist/);
+  } finally {
+    cleanup(ctx);
+  }
+});
+
+test('checking never changes the workspace map file', () => {
+  const ctx = scratch();
+  try {
+    const other = makeDir(ctx.cwd, 'projects', 'project');
+    const projectDir = makeDir(ctx.cwd, 'dev', 'project');
+    const mapPath = seedMap(ctx, { project: other });
+    const before = fs.readFileSync(mapPath, 'utf8');
+    runScript(SCRIPT, ['check', '--path', projectDir, '--json'], ctx);
+    runScript(SCRIPT, ['check', '--path', other], ctx);
+    assert.strictEqual(fs.readFileSync(mapPath, 'utf8'), before);
+
+    const fresh = scratch();
+    try {
+      runScript(SCRIPT, ['check', '--path', fresh.cwd], fresh);
+      assert.ok(!fs.existsSync(defaultMapPath(fresh)));
+    } finally {
+      cleanup(fresh);
+    }
+  } finally {
+    cleanup(ctx);
+  }
+});
+
+test('renaming an entry keeps its path under the new name', () => {
+  const ctx = scratch();
+  try {
+    const projectDir = makeDir(ctx.cwd, 'projects', 'project');
+    const mapPath = seedMap(ctx, { project: projectDir });
+    const result = runScript(SCRIPT, ['rename', '--from', 'project', '--to', 'projects-project'], ctx);
+    assert.strictEqual(result.status, 0);
+    assert.match(result.stdout, /Workspace project renamed: project -> projects-project/);
+    const data = JSON.parse(fs.readFileSync(mapPath, 'utf8'));
+    assert.ok(!('project' in data.projects));
+    assert.strictEqual(data.projects['projects-project'].path, projectDir);
+  } finally {
+    cleanup(ctx);
+  }
+});
+
+test('renaming refuses when the new name is already taken or the old name is missing', () => {
+  const ctx = scratch();
+  try {
+    const mapPath = seedMap(ctx, { a: makeDir(ctx.cwd, 'a'), b: makeDir(ctx.cwd, 'b') });
+    const before = fs.readFileSync(mapPath, 'utf8');
+
+    const taken = runScript(SCRIPT, ['rename', '--from', 'a', '--to', 'b'], ctx);
+    assert.strictEqual(taken.status, 1);
+    assert.match(taken.stderr, /b is already mapped/);
+
+    const missing = runScript(SCRIPT, ['rename', '--from', 'zzz', '--to', 'c'], ctx);
+    assert.strictEqual(missing.status, 1);
+    assert.match(missing.stderr, /workspace project not found: zzz/);
+
+    assert.strictEqual(fs.readFileSync(mapPath, 'utf8'), before);
+  } finally {
+    cleanup(ctx);
+  }
+});
+
+test('renaming requires both names and a valid new name', () => {
+  const ctx = scratch();
+  try {
+    seedMap(ctx, { a: makeDir(ctx.cwd, 'a') });
+    assert.match(runScript(SCRIPT, ['rename', '--to', 'b'], ctx).stderr, /--from is required/);
+    assert.match(runScript(SCRIPT, ['rename', '--from', 'a'], ctx).stderr, /--to is required/);
+    const bad = runScript(SCRIPT, ['rename', '--from', 'a', '--to', 'bad name'], ctx);
+    assert.strictEqual(bad.status, 2);
+    assert.match(bad.stderr, /project names may contain only/);
+  } finally {
+    cleanup(ctx);
+  }
+});
+
 run();

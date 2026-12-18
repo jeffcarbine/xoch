@@ -25,7 +25,7 @@ With no job, ask whether to open a normal job with `xoch-open`, keep a patch not
 
 ### Step 1: Capture Patch Boundary
 
-Ask or infer the issue, expected fix, files likely touched, behavior that must not change, required validation, documentation impact, and urgency. If scope is unclear, route to `xoch-trace` before editing.
+Ask or infer the issue, expected fix, files likely touched, behavior that must not change, required validation, documentation impact, and urgency. If scope is unclear, route to `xoch-debug` before editing.
 
 ### Step 2: Decide Patch Or Normal Job
 

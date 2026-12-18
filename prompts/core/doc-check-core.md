@@ -129,7 +129,6 @@ Recommend:
 - `xoch-close` when docs are ready for closure and no PR draft is needed
 - `xoch-do` (its `final_review` step) when docs were requested ahead of an upcoming review
 - `xoch-do` when stale docs reveal implementation gaps
-- `xoch-map` when docs need local dependency/project mapping
 
 After documentation writes, status notes, accepted baselines, and multi-project sync are complete, finish the managed workflow before final output or an explicitly chained command:
 

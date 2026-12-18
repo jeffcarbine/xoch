@@ -81,13 +81,14 @@ xoch phase advance --job ID --phase N
 xoch job step-advance --job ID
 xoch config root
 xoch job evidence --job ID [--json]
+xoch job list [--json]
 xoch arc evidence --arc ID [--json]
 xoch file write --job ID --path PATH [--append]
 xoch file read --job ID --path PATH
 xoch file edit --job ID --path PATH [--old-string TEXT --new-string TEXT] [--replace-all]
 xoch discovery write --topic TOPIC
 xoch discovery read --path PATH
-xoch handoff write --source discovery|trace|qa --topic TOPIC   # body on stdin
+xoch handoff write --source discovery|debug|qa --topic TOPIC   # body on stdin
 xoch handoff list [--pending] [--json]
 xoch handoff get --id ID [--json]
 xoch handoff claim --id ID --job JOB
@@ -157,12 +158,19 @@ active when the research ran. `discovery write` derives its own filename
 (`[date]-[topic-slug]-discovery.md`) from `--topic` and prints the path it wrote; a same-day
 rewrite of the same topic gets a numeric suffix rather than overwriting the earlier finding.
 
-`handoff write` leaves information a side workflow (discovery, trace, or QA) wants a later
+`handoff write` leaves information a side workflow (discovery, debug, or QA) wants a later
 `xoch-open` to use as source requirements: one JSON file under `[xoch-root]/handoffs/`, named
 `[date]-[topic-slug]` (numeric suffix when taken), starting `pending`. `handoff list --pending`
 shows what `xoch-open` should offer, `handoff get` prints one in full, and `handoff claim` marks it
 claimed by the job that used it -- refusing a second claim -- so the same findings are never picked
-up twice. Handoffs are never deleted.
+up twice. Handoffs are never deleted. Handoffs written before `trace` was renamed `debug` keep the
+source `trace` and still list, load, and claim; new handoffs cannot be written with it.
+
+`job list` lists every job in the project, live (`work/jobs/`) and archived (`work/jobs/archive/`),
+newest `last_updated` first (ties by id, undated last). Text output is one line per job; `--json`
+gives `id`, `title`, `status`, `current_step`, `last_updated`, `archived`, and the job's absolute
+`directory`, so an archived job can be read without restoring it. Folders without a state file are
+skipped, and a job whose state can't be read is skipped with a warning on stderr.
 
 `job current`/`job set-current` project a job's `next_command` and `current_step` into
 `current.json` alongside `workflow`, self-healing on every `job current` read so a bundled
@@ -468,6 +476,23 @@ formatter configs at the repo root. Bots are excluded unless `--include-bots`. A
 unauthenticated, or failing `gh` is reported in `gh_reason`, never as an error. Author and reviewer
 names never appear in the output. Usage errors exit 2; running outside a git repository exits 1.
 
+### `storage-relocate.js`
+
+Move a project folder together with the Xoch data tied to its path, so renaming a repository doesn't strand its jobs. `xoch-open` runs it when the engineer chooses to rename the folder to resolve a workspace-map name conflict.
+
+```text
+xoch storage relocate --to PATH [--from PATH] [--dry-run] [--json]
+```
+
+`--from` defaults to the current folder; a relative `--to` resolves against it. Before anything moves, it refuses (exit 1, nothing changed) when the source isn't a folder, the target exists, the target's parent is missing, the new centralized data folder name is taken, or any live or archived job under the project's storage root has `projects.json` (multi-project scopes record absolute paths; the jobs are listed). Then, in order:
+
+1. Rename the folder.
+2. Centralized storage only: move `~/.xoch/projects/[old-slug]/` to `[new-slug]/` (skipped when the slug is unchanged) and record the new path in its `repo.json`.
+3. Update workspace map entries whose path is the old folder.
+4. Centralized storage only: rewrite the current-job pointer's `job.directory` when it points into the moved data folder.
+
+In-repo storage carries `.xoch/` with the folder, so only steps 1 and 3 apply. If a step fails, the completed steps are undone in reverse and the command exits 1; if an undo also fails, the error names it and asks for both folders to be checked by hand. `--dry-run` prints the plan without changing anything; `--json` prints `from`, `to`, `dry_run`, and the steps. Any shell or agent session working inside the old folder must restart from the new path. `storage-migrate.js` is separate: it moves data between storage modes.
+
 ### `workspace-actions.js`
 
 Maintain the machine-local project-name-to-repository-path map that `xoch dependency` and
@@ -478,6 +503,17 @@ xoch workspace list [--map PATH] [--json]
 xoch workspace add --name NAME --path PATH [--map PATH] [--replace]
 xoch workspace remove --name NAME [--map PATH]
 xoch workspace validate [--map PATH] [--json]
+xoch workspace check [--path PATH] [--name NAME] [--map PATH] [--json]
+xoch workspace rename --from NAME --to NAME [--map PATH]
 ```
 
 Default map path: `~/.xoch/workspace-map.json`.
+
+`check` reports how a folder (default: the current one) relates to the map without changing it. The name defaults to the folder name, with disallowed characters replaced by hyphens. `state` is one of:
+
+- `mapped` -- the name points at this folder.
+- `unmapped` -- neither the name nor the folder is in the map; `suggested_name` is the name.
+- `name_conflict` -- the name points at another folder, shown in `existing`; `suggested_name` is a free alternative: parent folder plus name (`~/dev/project` -> `dev-project`), then `project-2`, `project-3`, and so on.
+- `path_mapped_elsewhere` -- the folder is already mapped under the name in `existing`.
+
+A missing folder exits 1. `rename` moves an entry to a new name and keeps its path. It refuses (exit 1) when the old name is not mapped or the new name is taken, and exits 2 when a name is missing or invalid.

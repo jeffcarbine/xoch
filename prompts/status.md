@@ -1,9 +1,9 @@
 ---
-name: xoch-roadmap
+name: xoch-status
 description: Show current Xoch job progress and upcoming phase contents
 ---
 
-# Xoch - Roadmap
+# Xoch - Status
 
 {{xoch-partial:workflow-boundary.md}}
 
@@ -29,11 +29,11 @@ Read `state` first. Use its phase index, current-phase fields, status, risks, un
 
 ### Step 3: Load Remaining Phase Details
 
-Read only the current and upcoming phases, one at a time with `xoch phase get --job "[job-id]" --phase [N] --json`. Do not reread completed snapshots, the full spec, or the full plan unless compact state and phase sections cannot explain the roadmap accurately.
+Read only the current and upcoming phases, one at a time with `xoch phase get --job "[job-id]" --phase [N] --json`. Do not reread completed snapshots, the full spec, or the full plan unless compact state and phase sections cannot explain the status accurately.
 
 For each remaining phase, capture its number and title, status, goal, owning project (multi-project), files or areas, acceptance criteria, validation expectations, and dependencies or blockers. Keep completed phases to number, title, and status.
 
-### Step 4: Present Roadmap
+### Step 4: Present Status
 
 Use this shape:
 

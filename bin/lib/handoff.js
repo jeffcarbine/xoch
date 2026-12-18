@@ -1,6 +1,6 @@
 'use strict';
 
-// A handoff: information a side workflow (discovery, trace, QA) leaves for
+// A handoff: information a side workflow (discovery, debug, QA) leaves for
 // a later `xoch-open` to use as source requirements. Each is one JSON file
 // under [xoch-root]/handoffs/, pending until a job claims it, so the same
 // findings are never picked up twice.
@@ -12,12 +12,16 @@ import {
   ShapeError, checkFields, requireObject, clone,
 } from './shape.js';
 
-const HANDOFF_SOURCES = ['discovery', 'trace', 'qa'];
+// Sources a new handoff may be written with.
+const HANDOFF_SOURCES = ['discovery', 'debug', 'qa'];
+// Sources only read back: `trace` was renamed `debug`, and handoffs
+// written before the rename must still list, load, and be claimed.
+const LEGACY_HANDOFF_SOURCES = ['trace'];
 const HANDOFF_STATUSES = ['pending', 'claimed'];
 
 const FIELDS = {
   id: 'string',
-  source: (v) => HANDOFF_SOURCES.includes(v),
+  source: (v) => HANDOFF_SOURCES.includes(v) || LEGACY_HANDOFF_SOURCES.includes(v),
   topic: 'string',
   created: 'string',
   status: (v) => HANDOFF_STATUSES.includes(v),
@@ -39,7 +43,7 @@ class Handoff {
    * A new, pending handoff.
    * @param {Object} options
    * @param {string} options.id
-   * @param {string} options.source - discovery, trace, or qa.
+   * @param {string} options.source - discovery, debug, or qa.
    * @param {string} options.topic
    * @param {string} options.body
    * @param {string} options.created - ISO timestamp.

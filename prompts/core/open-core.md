@@ -25,7 +25,7 @@ The engineer names an existing job ID (a directory under `[xoch-root]/work/jobs/
    xoch state get --job "[job-id]" --json
    ```
 
-2. Set it current:
+2. Set it current, then run [Project Mapping](#project-mapping):
 
    ```bash
    xoch job set-current --job "[job-id]"
@@ -116,13 +116,15 @@ On a bare invocation (no job description) with no active job, look for work to r
    XOCHEOF
    ```
 
+   Then run [Project Mapping](#project-mapping).
+
 5. **Summarize:** job goal, current phase, completed and remaining phases, risks/unresolved questions, and `current_step`:
    - `title`, `spec`, or `plan` -- continue that step in this response, as a fresh entry would.
    - anything else -- end with `Ready for next step: \`xoch-do\`` (or `` `xoch-close` `` if it looks done).
 
 ### Pending Handoffs
 
-Discovery, trace, and QA leave handoffs for work that should become a job. Before a fresh job or a bare-invocation resume search, check for unclaimed ones:
+Discovery, debug, and QA leave handoffs for work that should become a job. Before a fresh job or a bare-invocation resume search, check for unclaimed ones:
 
 ```bash
 xoch handoff list --pending
@@ -171,9 +173,10 @@ The default when no other mode applies.
 
    If the helper refuses because the arc's membership is missing or invalid, report the refusal; do not edit arc files by hand.
 
+   Then run [Project Mapping](#project-mapping).
+
 5. For a multi-project job:
-   - Resolve project names with `~/.xoch/workspace-map.json`; run `xoch-map` first when required projects are missing.
-   - Confirm one primary repository and every participant repository with the engineer.
+   - Resolve project names with `xoch workspace list --json`. Confirm one primary repository and every participant repository with the engineer, and run [Project Mapping](#project-mapping) from each participant's root so every repository is mapped before the scope is created.
    - Run `xoch job current --json` from every selected repository. Never displace unrelated active work.
    - Create the canonical scope in the primary job (repeat `--participant` per repository):
 
@@ -181,6 +184,12 @@ The default when no other mode applies.
      xoch project-scope create --job "[job-id]" --primary "[name]=[absolute path]" --participant "[name]=[absolute path]"
      xoch context-sync sync --scope "[primary job]/projects.json" --dry-run
      xoch context-sync sync --scope "[primary job]/projects.json"
+     ```
+
+   - When the primary repository has `.xoch/docs/dependencies.json`, resolve it against the map and the new scope, and load only the README or `.xoch/docs/` context the job needs from resolved repositories. Report missing dependencies; do not invent paths for them:
+
+     ```bash
+     xoch dependency resolve --scope "[primary job]/projects.json"
      ```
 
    - Set a participant's current pointer (`xoch job set-current --job "[job-id]"` from its root) only when it has no conflicting active job and the engineer wants the job active there.
@@ -191,6 +200,43 @@ The default when no other mode applies.
    xoch gitignore ensure --mode shared-docs --dry-run
    xoch gitignore ensure --mode shared-docs
    ```
+
+## Project Mapping
+
+Every entry mode that leaves a job active in this repository makes sure the repository is in the machine-local workspace map (`~/.xoch/workspace-map.json`), so later multi-project work can resolve it by name. Run from the project root:
+
+```bash
+xoch workspace check --json
+```
+
+Route on `state`:
+
+- `mapped` -- continue silently.
+- `unmapped` -- map it under `suggested_name` and report the new entry in one line:
+
+  ```bash
+  xoch workspace add --name "[suggested_name]" --path "[path]"
+  ```
+
+- `path_mapped_elsewhere` -- the folder is already mapped as `existing.name`. Mention the name and continue; change nothing.
+- `name_conflict` -- another folder already holds this name. Show both entries and the suggested fix, then ask:
+
+  ```text
+  `[name]` is already mapped to `[existing.path]`. Map this project as `[suggested_name]`? [A]pprove, [C]hange this project's name, change the [O]ther project's name, or [R]ename this project's folder
+  ```
+
+  - `[A]` -- `xoch workspace add --name "[suggested_name]" --path "[path]"`.
+  - `[C]` -- ask for the name, check it with `xoch workspace check --name "[name]" --json`, and route on that result again.
+  - `[O]` -- ask for the other entry's new name, then run `xoch workspace rename --from "[name]" --to "[new name]"` and `xoch workspace add --name "[name]" --path "[path]"`.
+  - `[R]` -- ask for the new folder name. Warn that the folder, its Xoch data, and the current-job pointer move together, and that this session's working directory will no longer exist: the engineer must reopen their agent in the new folder. Show the plan, then ask `Relocate this project to [new path]? [Y]es / [N]o`:
+
+    ```bash
+    xoch storage relocate --to "[new path]" --dry-run
+    ```
+
+    On `[Y]`, run it without `--dry-run`, then map the new folder from its new path (`xoch workspace check --path "[new path]" --json`, routed as above), and stop with `Ready for next step: \`xoch-open\`` -- run from the new folder, it resumes this job. On `[N]`, ask the conflict question again. If relocate refuses or fails, report its message as-is and ask again; never move folders or Xoch data by hand.
+
+Never pass `--replace` to `workspace add` to settle a conflict; that silently repoints the other project. Mapping problems never block opening the job: if the engineer wants to skip mapping, continue and say the repository is unmapped.
 
 ## Output
 

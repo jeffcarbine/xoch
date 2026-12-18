@@ -69,13 +69,7 @@ xoch config
 
 Walks through the default configuration: storage location, coverage strictness, git behavior, and token budgets. See [Configuration](#configuration).
 
-Optionally, open your agent in each directory that contains projects you intend to work in and run:
-
-```text
-/xoch-map
-```
-
-This builds a map of where your projects live, so Xoch can resolve cross-project dependencies and do cross-project work without tracking projects down every time.
+You don't need to register projects by hand: each time `xoch-open` opens a job, it adds the project to a machine-local map of where your projects live (`~/.xoch/workspace-map.json`), so Xoch can resolve cross-project dependencies and do cross-project work without tracking projects down. If the project's name is already taken by another folder, it suggests a fix and lets you approve it, rename either entry, or rename the folder.
 
 ---
 
@@ -183,27 +177,28 @@ xoch-qa -> xoch-do (once per QA phase, then the report) -> xoch-close
 |---|---|
 | `xoch-revise` | Revise a job's spec, its plan, both, or an arc, behind an accept/modify gate. Pass the mode (`xoch-revise both`) to skip the mode question. |
 | `xoch-record` | Create, refresh, or validate project and feature documentation; apply version bumps and changelog entries. |
+| `xoch-commit` | Draft a commit message, commit, or commit and push the current changes on demand, with or without a job. Follows `git.behavior`; pass `generate`, `commit`, or `push` to override it. |
 | `xoch-pr` | Draft an evidence-backed pull request title and body for the active job, recent patch notes, or the branch's diff with your account of it. |
 | `xoch-review` | Review the current branch against its base branch for convention violations and overlooked bugs, and draft PR comments on request. |
 | `xoch-discovery` | Resolve unknowns before they become requirements, from engineer knowledge, local resources, and research. |
-| `xoch-trace` | Investigate the root cause of a bug or unclear symptom before changing code. |
+| `xoch-debug` | Investigate the root cause of a bug or unclear symptom before changing code. |
 | `xoch-patch` | Make a small, bounded fix without the full spec/plan lifecycle. |
 | `xoch-conventions` | Generate the project's documented coding conventions, or validate files against them. |
-| `xoch-roadmap` | Show progress and remaining phases without changing anything. |
-| `xoch-map` | Maintain the local workspace map and resolve cross-project dependencies. |
+| `xoch-status` | Show progress and remaining phases without changing anything. |
+| `xoch-recap` | Recap a job from start to its current step, or in full once finished. Pass a job ID, or choose from this project's jobs. |
 | `xoch-sidebar` | Explore a related question without advancing job state. |
 | `xoch-pause` | Pause the active job; resume it later with `xoch-open`. |
 | `xoch-help` | List every Xoch command with its description. |
 
 See [prompts/README.md](prompts/README.md) for each command's full behavior.
 
-**Handoffs.** When `xoch-discovery`, `xoch-trace`, or `xoch-qa` produce findings that should become a new job, they leave a handoff. `xoch-open` offers pending handoffs as source requirements and claims the ones it uses, so the same findings are never picked up twice.
+**Handoffs.** When `xoch-discovery`, `xoch-debug`, or `xoch-qa` produce findings that should become a new job, they leave a handoff. `xoch-open` offers pending handoffs as source requirements and claims the ones it uses, so the same findings are never picked up twice.
 
 **Versioning.** The spec records a version impact (`none`, `patch`, `minor`, or `major`) when the job opens. After review passes, `xoch-record` bumps the version and adds a changelog entry if the project keeps one. Xoch never publishes or releases.
 
 **Conventions.** `xoch-conventions` records the coding conventions reviewers enforce but linters don't, mining them from review history (or inferring them from existing code) for you to accept, modify, or drop. Once a project has them, planning, implementation, and patches follow the rules matching the files they touch, and the final review checks every changed file. Findings are advisory by default; `conventions.strictness required` makes unresolved findings against `confirmed` rules block review. Projects without a conventions document are unaffected.
 
-**Multi-project jobs.** A job may span several repositories mapped with `xoch-map`. One primary project owns the spec, plan, and review; participants receive guarded mirrors of those artifacts. Source code, git history, and validation stay with each repository and are never copied between them.
+**Multi-project jobs.** A job may span several repositories from the workspace map that `xoch-open` maintains. One primary project owns the spec, plan, and review; participants receive guarded mirrors of those artifacts. Source code, git history, and validation stay with each repository and are never copied between them.
 
 ---
 
@@ -214,7 +209,7 @@ Settings live in `~/.xoch/config.json` and are edited with `xoch config` (intera
 - **`storage.mode`** -- where Xoch keeps its files: `centralized` (default, `~/.xoch/projects/<project-slug>/`) or `in-repo` (`.xoch/` inside each repository). Switching moves every known repo's data, previewing first and changing nothing on a collision.
 - **`coverage.strictness`** -- whether the 100%-coverage gate blocks closing a job (`required`) or reports gaps for you to accept (`recommended`, default).
 - **`conventions.strictness`** -- whether conventions findings block review (`required`) or are advisory (`recommended`, default).
-- **`git.behavior`** -- what `xoch-do`'s `advance` step does with git changes: ask (default), generate a message, commit, push, or nothing.
+- **`git.behavior`** -- what `xoch-do`'s `advance` step and `xoch-commit` do with git changes: ask (default), generate a message, commit, push, or nothing. `xoch-commit` asks instead of doing nothing when it is `none`, and an argument (`xoch-commit push`) overrides it.
 - **`tokenBudgets.<skill>`** -- per-skill read budgets that keep the agent from loading more context than a step needs. Reading past a budget requires your explicit waiver. Review them with `xoch config budgets`.
 
 See [bin/README.md](bin/README.md#configjs) for every value and the file's full shape.
