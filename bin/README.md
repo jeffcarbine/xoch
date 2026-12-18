@@ -81,13 +81,14 @@ xoch phase advance --job ID --phase N
 xoch job step-advance --job ID
 xoch config root
 xoch job evidence --job ID [--json]
+xoch job list [--json]
 xoch arc evidence --arc ID [--json]
 xoch file write --job ID --path PATH [--append]
 xoch file read --job ID --path PATH
 xoch file edit --job ID --path PATH [--old-string TEXT --new-string TEXT] [--replace-all]
 xoch discovery write --topic TOPIC
 xoch discovery read --path PATH
-xoch handoff write --source discovery|trace|qa --topic TOPIC   # body on stdin
+xoch handoff write --source discovery|debug|qa --topic TOPIC   # body on stdin
 xoch handoff list [--pending] [--json]
 xoch handoff get --id ID [--json]
 xoch handoff claim --id ID --job JOB
@@ -157,12 +158,19 @@ active when the research ran. `discovery write` derives its own filename
 (`[date]-[topic-slug]-discovery.md`) from `--topic` and prints the path it wrote; a same-day
 rewrite of the same topic gets a numeric suffix rather than overwriting the earlier finding.
 
-`handoff write` leaves information a side workflow (discovery, trace, or QA) wants a later
+`handoff write` leaves information a side workflow (discovery, debug, or QA) wants a later
 `xoch-open` to use as source requirements: one JSON file under `[xoch-root]/handoffs/`, named
 `[date]-[topic-slug]` (numeric suffix when taken), starting `pending`. `handoff list --pending`
 shows what `xoch-open` should offer, `handoff get` prints one in full, and `handoff claim` marks it
 claimed by the job that used it -- refusing a second claim -- so the same findings are never picked
-up twice. Handoffs are never deleted.
+up twice. Handoffs are never deleted. Handoffs written before `trace` was renamed `debug` keep the
+source `trace` and still list, load, and claim; new handoffs cannot be written with it.
+
+`job list` lists every job in the project, live (`work/jobs/`) and archived (`work/jobs/archive/`),
+newest `last_updated` first (ties by id, undated last). Text output is one line per job; `--json`
+gives `id`, `title`, `status`, `current_step`, `last_updated`, `archived`, and the job's absolute
+`directory`, so an archived job can be read without restoring it. Folders without a state file are
+skipped, and a job whose state can't be read is skipped with a warning on stderr.
 
 `job current`/`job set-current` project a job's `next_command` and `current_step` into
 `current.json` alongside `workflow`, self-healing on every `job current` read so a bundled

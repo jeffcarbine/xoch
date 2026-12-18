@@ -186,10 +186,10 @@ xoch-qa -> xoch-do (once per QA phase, then the report) -> xoch-close
 | `xoch-pr` | Draft an evidence-backed pull request title and body for the active job, recent patch notes, or the branch's diff with your account of it. |
 | `xoch-review` | Review the current branch against its base branch for convention violations and overlooked bugs, and draft PR comments on request. |
 | `xoch-discovery` | Resolve unknowns before they become requirements, from engineer knowledge, local resources, and research. |
-| `xoch-trace` | Investigate the root cause of a bug or unclear symptom before changing code. |
+| `xoch-debug` | Investigate the root cause of a bug or unclear symptom before changing code. |
 | `xoch-patch` | Make a small, bounded fix without the full spec/plan lifecycle. |
 | `xoch-conventions` | Generate the project's documented coding conventions, or validate files against them. |
-| `xoch-roadmap` | Show progress and remaining phases without changing anything. |
+| `xoch-status` | Show progress and remaining phases without changing anything. |
 | `xoch-map` | Maintain the local workspace map and resolve cross-project dependencies. |
 | `xoch-sidebar` | Explore a related question without advancing job state. |
 | `xoch-pause` | Pause the active job; resume it later with `xoch-open`. |
@@ -197,7 +197,7 @@ xoch-qa -> xoch-do (once per QA phase, then the report) -> xoch-close
 
 See [prompts/README.md](prompts/README.md) for each command's full behavior.
 
-**Handoffs.** When `xoch-discovery`, `xoch-trace`, or `xoch-qa` produce findings that should become a new job, they leave a handoff. `xoch-open` offers pending handoffs as source requirements and claims the ones it uses, so the same findings are never picked up twice.
+**Handoffs.** When `xoch-discovery`, `xoch-debug`, or `xoch-qa` produce findings that should become a new job, they leave a handoff. `xoch-open` offers pending handoffs as source requirements and claims the ones it uses, so the same findings are never picked up twice.
 
 **Versioning.** The spec records a version impact (`none`, `patch`, `minor`, or `major`) when the job opens. After review passes, `xoch-record` bumps the version and adds a changelog entry if the project keeps one. Xoch never publishes or releases.
 

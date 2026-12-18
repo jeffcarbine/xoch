@@ -34,7 +34,7 @@ Jobs live under `[xoch-root]/work/jobs/[job-id]/`, and the active job pointer is
 - `plan.md`: accepted implementation approach, risks, files, and acceptance coverage.
 - `phases.json`: authoritative, ordered phase list with each phase's full content. A phase's number is its position in the list. Read it with `xoch phase get` or `xoch phase show`; write it only with `xoch phase write` and `xoch phase advance`.
 - `snapshots/phase-[N].md`: completion evidence captured by `xoch-do`'s `advance` step.
-- `notes/`: implementation, trace, or sidebar notes.
+- `notes/`: implementation, debug, or sidebar notes.
 - `revisions/`: spec, plan, or arc revision history.
 
 Discovery notes are not job files: `[xoch-root]/discoveries/*-discovery.md` sits outside every job's own directory, shared across jobs and reachable even before any job exists.

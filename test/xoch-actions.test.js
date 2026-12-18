@@ -3065,12 +3065,12 @@ function handoffsDirOf(ctx) {
 test('handoff write stores a pending handoff named from the date and topic, and prints its id', () => {
   const ctx = scratch();
   try {
-    const r = run(['handoff', 'write', '--source', 'trace', '--topic', 'Login Bug!'], ctx, 'Root cause: expired token\n');
+    const r = run(['handoff', 'write', '--source', 'debug', '--topic', 'Login Bug!'], ctx, 'Root cause: expired token\n');
     assert.strictEqual(r.status, 0, r.stderr);
     const id = r.stdout.match(/Handoff written: (\S+)/)[1];
     assert.match(id, /^\d{4}-\d{2}-\d{2}-login-bug$/);
     const data = readJsonFile(path.join(handoffsDirOf(ctx), `${id}.json`));
-    assert.strictEqual(data.source, 'trace');
+    assert.strictEqual(data.source, 'debug');
     assert.strictEqual(data.topic, 'Login Bug!');
     assert.strictEqual(data.status, 'pending');
     assert.strictEqual(data.body, 'Root cause: expired token\n');
@@ -3093,8 +3093,9 @@ test('a second handoff with the same topic on the same day gets a numeric suffix
 test('handoff write refuses a missing or unknown source, a missing topic, or an empty body', () => {
   const ctx = scratch();
   try {
-    assert.match(run(['handoff', 'write', '--topic', 'T'], ctx, 'b').stderr, /--source must be one of discovery, trace, qa/);
+    assert.match(run(['handoff', 'write', '--topic', 'T'], ctx, 'b').stderr, /--source must be one of discovery, debug, qa/);
     assert.match(run(['handoff', 'write', '--source', 'sidebar', '--topic', 'T'], ctx, 'b').stderr, /--source must be one of/);
+    assert.match(run(['handoff', 'write', '--source', 'trace', '--topic', 'T'], ctx, 'b').stderr, /--source must be one of/);
     assert.match(run(['handoff', 'write', '--source', 'qa'], ctx, 'b').stderr, /requires --topic/);
     assert.match(run(['handoff', 'write', '--source', 'qa', '--topic', '!!!'], ctx, 'b').stderr, /empty slug/);
     assert.match(run(['handoff', 'write', '--source', 'qa', '--topic', 'T'], ctx, '  \n').stderr, /body is empty/);
@@ -3109,11 +3110,11 @@ test('handoff list shows every handoff, or only pending ones, as text or JSON', 
   try {
     seedJob(ctx, 'j1');
     const a = run(['handoff', 'write', '--source', 'discovery', '--topic', 'Alpha'], ctx, 'A').stdout.match(/Handoff written: (\S+)/)[1];
-    const b = run(['handoff', 'write', '--source', 'trace', '--topic', 'Beta'], ctx, 'B').stdout.match(/Handoff written: (\S+)/)[1];
+    const b = run(['handoff', 'write', '--source', 'debug', '--topic', 'Beta'], ctx, 'B').stdout.match(/Handoff written: (\S+)/)[1];
     run(['handoff', 'claim', '--id', a, '--job', 'j1'], ctx);
     const text = run(['handoff', 'list'], ctx).stdout;
     assert.match(text, new RegExp(`${a} \\[claimed by j1\\] discovery: Alpha`));
-    assert.match(text, new RegExp(`${b} \\[pending\\] trace: Beta`));
+    assert.match(text, new RegExp(`${b} \\[pending\\] debug: Beta`));
     const pending = JSON.parse(run(['handoff', 'list', '--pending', '--json'], ctx).stdout);
     assert.deepStrictEqual(pending.map((h) => h.id), [b]);
     assert.strictEqual(pending[0].body, 'B');
@@ -3154,7 +3155,7 @@ test('handoff claim marks a handoff claimed by a job, and refuses a second claim
   try {
     seedJob(ctx, 'j1');
     seedJob(ctx, 'j2');
-    const id = run(['handoff', 'write', '--source', 'trace', '--topic', 'T'], ctx, 'B').stdout.match(/Handoff written: (\S+)/)[1];
+    const id = run(['handoff', 'write', '--source', 'debug', '--topic', 'T'], ctx, 'B').stdout.match(/Handoff written: (\S+)/)[1];
     assert.match(run(['handoff', 'claim', '--id', id, '--job', 'ghost'], ctx).stderr, /state not found/);
     const ok = run(['handoff', 'claim', '--id', id, '--job', 'j1'], ctx);
     assert.strictEqual(ok.status, 0, ok.stderr);
@@ -3166,6 +3167,112 @@ test('handoff claim marks a handoff claimed by a job, and refuses a second claim
     assert.match(run(['handoff', 'claim', '--id', id, '--job', 'j2'], ctx).stderr, /already claimed by j1/);
     assert.match(run(['handoff', 'claim', '--id', 'nope', '--job', 'j1'], ctx).stderr, /handoff not found: nope/);
     assert.match(run(['handoff', 'claim', '--id', id], ctx).stderr, /requires --id and --job/);
+  } finally {
+    cleanup(ctx);
+  }
+});
+
+test('a handoff can be written with debug as its source', () => {
+  const ctx = scratch();
+  try {
+    const result = run(['handoff', 'write', '--source', 'debug', '--topic', 'Null session'], ctx, 'Root cause: expired token');
+    assert.strictEqual(result.status, 0, result.stderr);
+    const id = result.stdout.match(/Handoff written: (\S+)/)[1];
+    assert.strictEqual(readJsonFile(path.join(handoffsDirOf(ctx), `${id}.json`)).source, 'debug');
+  } finally {
+    cleanup(ctx);
+  }
+});
+
+test('a handoff stored earlier with trace as its source can still be listed, read, and claimed', () => {
+  const ctx = scratch();
+  try {
+    seedJob(ctx, 'j1');
+    fs.mkdirSync(handoffsDirOf(ctx), { recursive: true });
+    fs.writeFileSync(path.join(handoffsDirOf(ctx), 'old.json'), JSON.stringify({
+      id: 'old', source: 'trace', topic: 'Old trace', created: '2026-10-01T00:00:00Z', status: 'pending', claimed_by: null, claimed_at: null, body: 'Findings',
+    }));
+    assert.match(run(['handoff', 'list', '--pending'], ctx).stdout, /old \[pending\] trace: Old trace/);
+    assert.match(run(['handoff', 'get', '--id', 'old'], ctx).stdout, /source: trace/);
+    const claim = run(['handoff', 'claim', '--id', 'old', '--job', 'j1'], ctx);
+    assert.strictEqual(claim.status, 0, claim.stderr);
+    assert.strictEqual(readJsonFile(path.join(handoffsDirOf(ctx), 'old.json')).claimed_by, 'j1');
+  } finally {
+    cleanup(ctx);
+  }
+});
+
+// Places a job folder under work/jobs/archive/ the way `xoch archive`
+// names it (<id>-archive-<date>), with the given state fields.
+function seedArchivedJob(ctx, id, overrides = {}) {
+  const live = seedJob(ctx, id, overrides);
+  const archived = path.join(xochRootDir(ctx), 'work', 'jobs', 'archive', `${id}-archive-2026-11-01`);
+  fs.mkdirSync(path.dirname(archived), { recursive: true });
+  fs.renameSync(live, archived);
+  return archived;
+}
+
+test('listing jobs shows active and archived jobs with their status, current step, and last update', () => {
+  const ctx = scratch();
+  try {
+    seedJob(ctx, 'new-work', { title: 'New Work', status: 'phase_ready', current_step: 'implement', last_updated: '2026-12-18' });
+    seedArchivedJob(ctx, 'old-work', { title: 'Old Work', status: 'closed', current_step: null, last_updated: '2026-10-02' });
+    seedJob(ctx, 'undated', { title: 'Undated', status: 'active', current_step: 'spec', last_updated: null });
+    const result = run(['job', 'list'], ctx);
+    assert.strictEqual(result.status, 0, result.stderr);
+    const lines = result.stdout.trim().split('\n');
+    assert.strictEqual(lines.length, 3);
+    assert.strictEqual(lines[0], 'new-work [phase_ready] New Work -- step: implement, updated: 2026-12-18');
+    assert.strictEqual(lines[1], 'old-work [closed, archived] Old Work -- step: none, updated: 2026-10-02');
+    assert.strictEqual(lines[2], 'undated [active] Undated -- step: spec, updated: unknown');
+  } finally {
+    cleanup(ctx);
+  }
+});
+
+test('listing jobs as JSON marks which jobs are archived and where each one lives, newest first', () => {
+  const ctx = scratch();
+  try {
+    const live = seedJob(ctx, 'b-job', { title: 'B', last_updated: '2026-11-05', current_step: 'plan' });
+    seedJob(ctx, 'a-job', { title: 'A', last_updated: '2026-11-05' });
+    seedJob(ctx, 'undated', { title: 'U', last_updated: null });
+    const archived = seedArchivedJob(ctx, 'c-job', { title: 'C', status: 'closed', last_updated: '2026-12-01' });
+    const data = JSON.parse(run(['job', 'list', '--json'], ctx).stdout);
+    assert.deepStrictEqual(data.map((j) => j.id), ['c-job', 'a-job', 'b-job', 'undated']);
+    assert.deepStrictEqual(data[0], {
+      id: 'c-job', title: 'C', status: 'closed', current_step: null, last_updated: '2026-12-01', archived: true, directory: fs.realpathSync(archived),
+    });
+    assert.strictEqual(data[2].archived, false);
+    assert.strictEqual(data[2].directory, fs.realpathSync(live));
+    assert.strictEqual(data[2].current_step, 'plan');
+  } finally {
+    cleanup(ctx);
+  }
+});
+
+test('listing jobs in a project with none says there are no jobs', () => {
+  const ctx = scratch();
+  try {
+    assert.strictEqual(run(['job', 'list'], ctx).stdout, 'No jobs.\n');
+    assert.strictEqual(run(['job', 'list', '--json'], ctx).stdout, '[]\n');
+  } finally {
+    cleanup(ctx);
+  }
+});
+
+test('listing jobs skips folders that are not jobs and warns about a job whose state cannot be read', () => {
+  const ctx = scratch();
+  try {
+    seedJob(ctx, 'good');
+    fs.mkdirSync(path.join(xochRootDir(ctx), 'work', 'jobs', 'not-a-job'), { recursive: true });
+    fs.writeFileSync(path.join(xochRootDir(ctx), 'work', 'jobs', 'stray.txt'), 'x');
+    const broken = path.join(xochRootDir(ctx), 'work', 'jobs', 'broken');
+    fs.mkdirSync(broken, { recursive: true });
+    fs.writeFileSync(path.join(broken, 'state.json'), '{');
+    const result = run(['job', 'list', '--json'], ctx);
+    assert.strictEqual(result.status, 0);
+    assert.deepStrictEqual(JSON.parse(result.stdout).map((j) => j.id), ['good']);
+    assert.match(result.stderr, /skipping broken: /);
   } finally {
     cleanup(ctx);
   }

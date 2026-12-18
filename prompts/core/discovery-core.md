@@ -5,7 +5,7 @@ description: Full reference workflow for xoch-discovery
 
 # Xoch - Discovery Core
 
-Resolve an important unknown (product, domain, design, API, dependency, workflow, compatibility, or implementation) whose answer materially affects a spec, without confusing prior knowledge, evidence, assumptions, and decisions. For an observed defect or failure, use `xoch-trace` instead.
+Resolve an important unknown (product, domain, design, API, dependency, workflow, compatibility, or implementation) whose answer materially affects a spec, without confusing prior knowledge, evidence, assumptions, and decisions. For an observed defect or failure, use `xoch-debug` instead.
 
 {{xoch-partial:storage-root.md}}
 

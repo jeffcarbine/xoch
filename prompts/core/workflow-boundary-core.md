@@ -14,5 +14,5 @@ Follow this when `xoch job current --json` reports a non-null `workflow` (an act
 
 Exceptions:
 
-- `xoch-roadmap` is read-only: it may report an active workflow without finishing it. It must make the pending workflow prominent, perform no mutations, and route back to that workflow in its final line.
+- `xoch-status` is read-only: it may report an active workflow without finishing it. It must make the pending workflow prominent, perform no mutations, and route back to that workflow in its final line.
 - `xoch-pause` may preserve an active workflow for resume. Closing or replacing a job may not bypass it.

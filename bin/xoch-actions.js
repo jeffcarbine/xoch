@@ -442,6 +442,67 @@ function jobOpen(argv) {
   console.log(`Job directory: ${dir}`);
 }
 
+/**
+ * Reads every job folder directly under `parent` that holds a state file.
+ * Folders without one (including `archive/` itself) are not jobs and are
+ * skipped; a job whose state can't be read is skipped with a warning so
+ * one bad folder doesn't hide the rest.
+ * @param {string} parent - work/jobs or work/jobs/archive.
+ * @param {boolean} archived - Whether jobs found here are archived.
+ * @returns {Object[]} One summary per readable job.
+ */
+function jobSummariesIn(parent, archived) {
+  if (!fs.existsSync(parent)) return [];
+  const summaries = [];
+  for (const name of fs.readdirSync(parent)) {
+    const dir = path.join(parent, name);
+    if (!JobState.exists(dir)) continue;
+    let state;
+    try {
+      state = JobState.load(dir);
+    } catch (e) {
+      console.error(`Warning: skipping ${name}: ${e.message}`);
+      continue;
+    }
+    summaries.push({
+      id: state.get('job_id'),
+      title: state.get('title'),
+      status: state.get('status'),
+      current_step: state.get('current_step'),
+      last_updated: state.get('last_updated'),
+      archived,
+      directory: path.resolve(dir),
+    });
+  }
+  return summaries;
+}
+
+/**
+ * Lists every job in this project, live and archived, newest first (ties
+ * by id, undated jobs last), so a command like xoch-recap can offer them.
+ * @param {string[]} argv - `[--json]`.
+ */
+function jobList(argv) {
+  const flags = parseFlags(argv, ['json']);
+  const jobsRoot = path.join(xochRoot(), 'work', 'jobs');
+  const updated = (job) => job.last_updated || '';
+  const jobs = [
+    ...jobSummariesIn(jobsRoot, false),
+    ...jobSummariesIn(path.join(jobsRoot, 'archive'), true),
+  ].sort((a, b) => updated(b).localeCompare(updated(a)) || a.id.localeCompare(b.id));
+
+  if (flags.json) {
+    console.log(JSON.stringify(jobs, null, 2));
+  } else if (jobs.length === 0) {
+    console.log('No jobs.');
+  } else {
+    for (const job of jobs) {
+      const status = job.archived ? `${job.status}, archived` : job.status;
+      console.log(`${job.id} [${status}] ${job.title} -- step: ${job.current_step || 'none'}, updated: ${job.last_updated || 'unknown'}`);
+    }
+  }
+}
+
 function jobSetCurrent(argv) {
   const flags = parseFlags(argv, []);
   const jobId = flags.job;
@@ -1388,7 +1449,7 @@ function loadHandoff(id) {
 /**
  * Stores a pending handoff for a later xoch-open, named from today's date
  * and the topic, with a numeric suffix when that name is taken.
- * @param {string[]} argv - `--source discovery|trace|qa --topic TOPIC` (body on stdin).
+ * @param {string[]} argv - `--source discovery|debug|qa --topic TOPIC` (body on stdin).
  */
 function handoffWrite(argv) {
   const flags = parseFlags(argv, []);
@@ -1618,6 +1679,7 @@ function usage() {
   xoch-actions.js phase get --job ID [--phase N] [--json]
   xoch-actions.js phase show --job ID [--phase N]
   xoch-actions.js job step-advance --job ID
+  xoch-actions.js job list [--json]
   xoch-actions.js config root
   xoch-actions.js job evidence --job ID [--json]
   xoch-actions.js arc evidence --arc ID [--json]
@@ -1625,7 +1687,7 @@ function usage() {
   xoch-actions.js file read --job ID --path PATH
   xoch-actions.js file edit --job ID --path PATH [--old-string TEXT --new-string TEXT] [--replace-all]
   xoch-actions.js discovery write --topic TOPIC
-  xoch-actions.js handoff write --source discovery|trace|qa --topic TOPIC   (body on stdin)
+  xoch-actions.js handoff write --source discovery|debug|qa --topic TOPIC   (body on stdin)
   xoch-actions.js handoff list [--pending] [--json]
   xoch-actions.js handoff get --id ID [--json]
   xoch-actions.js handoff claim --id ID --job JOB
@@ -1664,6 +1726,9 @@ function main(argv) {
       break;
     case 'job:open':
       jobOpen(rest);
+      break;
+    case 'job:list':
+      jobList(rest);
       break;
     case 'job:set-current':
       jobSetCurrent(rest);

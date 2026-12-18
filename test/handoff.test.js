@@ -5,17 +5,17 @@ import fs from 'fs';
 import path from 'path';
 import { test, run } from './lib/runner.js';
 import { scratch, cleanup } from './lib/cli.js';
-import { Handoff } from '../bin/lib/handoff.js';
+import { Handoff, HANDOFF_SOURCES } from '../bin/lib/handoff.js';
 import { ShapeError } from '../bin/lib/shape.js';
 
 const NOW = '2026-10-15T12:00:00Z';
 
 test('a new handoff starts pending, unclaimed, with its source, topic, and body', () => {
   const h = Handoff.create({
-    id: '2026-10-15-auth-bug', source: 'trace', topic: 'Auth bug', body: 'Findings', created: NOW,
+    id: '2026-10-15-auth-bug', source: 'debug', topic: 'Auth bug', body: 'Findings', created: NOW,
   });
   assert.deepStrictEqual(h.toJSON(), {
-    id: '2026-10-15-auth-bug', source: 'trace', topic: 'Auth bug', created: NOW, status: 'pending', claimed_by: null, claimed_at: null, body: 'Findings',
+    id: '2026-10-15-auth-bug', source: 'debug', topic: 'Auth bug', created: NOW, status: 'pending', claimed_by: null, claimed_at: null, body: 'Findings',
   });
   assert.strictEqual(h.isPending(), true);
 });
@@ -45,6 +45,7 @@ test('a handoff with an unknown source, unknown status, missing field, or incons
   };
   assert.doesNotThrow(() => Handoff.fromJSON(base));
   assert.throws(() => Handoff.fromJSON({ ...base, source: 'sidebar' }), /source/);
+  assert.doesNotThrow(() => Handoff.fromJSON({ ...base, source: 'debug' }));
   assert.throws(() => Handoff.fromJSON({ ...base, status: 'done' }), /status/);
   assert.throws(() => Handoff.fromJSON({ ...base, body: undefined }), /body/);
   assert.throws(() => Handoff.fromJSON({ ...base, topic: 3 }), /topic/);
@@ -58,7 +59,7 @@ test('a saved handoff loads back unchanged, and loading a corrupt one is refused
   try {
     const dir = path.join(ctx.cwd, 'handoffs');
     const h = Handoff.create({
-      id: 'h1', source: 'trace', topic: 'T', body: 'B', created: NOW,
+      id: 'h1', source: 'debug', topic: 'T', body: 'B', created: NOW,
     });
     h.save(dir);
     assert.ok(Handoff.exists(dir, 'h1'));
@@ -77,7 +78,7 @@ test('listing a handoffs folder returns every handoff oldest first, and an absen
     const dir = path.join(ctx.cwd, 'handoffs');
     assert.deepStrictEqual(Handoff.all(dir), []);
     Handoff.create({
-      id: 'b', source: 'trace', topic: 'T', body: 'B', created: '2026-10-15T12:00:00Z',
+      id: 'b', source: 'debug', topic: 'T', body: 'B', created: '2026-10-15T12:00:00Z',
     }).save(dir);
     Handoff.create({
       id: 'a', source: 'qa', topic: 'T', body: 'B', created: '2026-10-14T12:00:00Z',
@@ -87,6 +88,10 @@ test('listing a handoffs folder returns every handoff oldest first, and an absen
   } finally {
     cleanup(ctx);
   }
+});
+
+test('new handoffs are written as discovery, debug, or qa; trace is only read back from older handoffs', () => {
+  assert.deepStrictEqual(HANDOFF_SOURCES, ['discovery', 'debug', 'qa']);
 });
 
 run();

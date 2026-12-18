@@ -122,7 +122,7 @@ On a bare invocation (no job description) with no active job, look for work to r
 
 ### Pending Handoffs
 
-Discovery, trace, and QA leave handoffs for work that should become a job. Before a fresh job or a bare-invocation resume search, check for unclaimed ones:
+Discovery, debug, and QA leave handoffs for work that should become a job. Before a fresh job or a bare-invocation resume search, check for unclaimed ones:
 
 ```bash
 xoch handoff list --pending
