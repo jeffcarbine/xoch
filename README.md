@@ -33,56 +33,160 @@
 
 # Xoch
 
-**Open-source, AI-assisted development workflow**
+**A development workflow that keeps engineers at the helm of AI-assisted coding.**
 
-Xoch is a lightweight workflow system for AI-assisted development work[^1]. It keeps durable project knowledge in readable documentation, tracks focused job work in local state files, and guides engineers through a clear lifecycle from opening a job to closing it.
+Xoch[^1] is an open-source set of skills for your AI coding agent, backed by a small CLI. It walks you and your agent through a piece of work in deliberate steps: agree on what's being built, agree on how, build it in reviewable slices, and check the result. Along the way it writes down what was decided and why, so neither you nor the next agent has to guess.
+
+It works with Claude Code, Codex, GitHub Copilot, and Kiro.
+
+---
+
+## Why Xoch
+
+When an agent writes code for you, your name still goes on it. You're the one who has to explain it in review, debug it when it breaks, and build on it next month. "The agent wrote it" doesn't answer any of the questions you'll be asked.
+
+Xoch exists to avoid vibe coding and keep every change deliberate. Agents can change twenty files in the time it takes you to read one, so Xoch **slows the process down on purpose**. The agent has to tell you what it intends to do and why, then stop and wait for your answer before it goes further. Those pauses let you catch a wrong assumption while it's still a sentence in a plan, and finish the job knowing:
+
+- **what** changed in your codebase
+- **why** it changed, and which requirement it serves
+- **how you know** it works
+
+---
+
+## How Xoch Keeps You at the Helm
+
+### Check-ins and gates
+
+A standard job stops for you at each of these points:
+
+| When | What you see | What you decide |
+|---|---|---|
+| **Spec** | Requirements, acceptance criteria, and what will and won't change | Is this the right thing to build? |
+| **Plan** | The approach, the files involved, and the work split into phases | Is this the right way to build it? |
+| **Start of a phase** | A briefing on the phase: its goal, why it matters, and its risks | Who does the work: you, the agent, or both together? |
+| **Tests** | The phase's tests, written and failing | Do these describe what the code should do? |
+| **End of a phase** | What changed, what was checked, and any gaps | Is this ready to move on? |
+
+Nothing carries over from one gate to the next: accepting a plan doesn't approve the code that comes out of it. Each phase also needs its own `xoch-do`, so work stops at every phase boundary until you start it again.
+
+After the last phase comes a final review, and `xoch-close` won't close the job while a closing requirement is unmet.
+
+### Acceptance criteria you both work from
+
+Every spec includes acceptance criteria (ACs): short, numbered statements that are either true of the finished work or not. For a "remember me" option on a login form, they might be:
+
+```text
+AC-001: Checking "remember me" keeps the user signed in for 30 days.
+AC-002: Logging out clears the remembered session.
+```
+
+ACs are how you and the agent agree on what code should be written and, just as importantly, what shouldn't. You accept them with the spec, and the rest of the job is held to them:
+
+- **In the plan,** every phase names the ACs it covers, so you can see why each piece of work is there.
+- **At the end of each phase,** the changes are compared with that phase's ACs. If something violates an AC, falls short of one, or doesn't belong to the job, Xoch hits the brakes: it tells you before asking whether to move on.
+- **In the final review,** every AC is marked with the evidence for it. One that isn't met sends the job back for more work unless you explicitly waive it.
+
+If the ACs themselves turn out to be wrong, `xoch-revise` changes them with your approval, so the agreement never shifts without you.
+
+### Tests you agree to first
+
+Reading generated code will only tell you so much about whether it's correct. Xoch leans on tests for that, and tests are only useful if they check the right things. So you review them twice, both times before the code they cover exists:
+
+1. **In the plan, before any test is written.** Each phase lists the behaviors it will test, in plain language, tied to the acceptance criteria they prove. A missing case or a misunderstood requirement is cheap to fix here.
+2. **In the phase, before the implementation is written.** The tests are written and run to confirm that they fail because the behavior is missing. You then accept or change them. Only after you accept does implementation begin.
+
+By the time the agent writes the code, you've already agreed on what "working" means.
+
+Test-first applies to phases that add or change testable behavior. Documentation, configuration, and research phases skip it. Tests that backfill coverage for existing code are expected to pass right away, but you still review them.
+
+### Is Xoch the right fit?
+
+Xoch adds overhead, and that's the point of it. It earns its keep when you'll have to maintain, explain, or hand off the result: features, risky refactors, unfamiliar code, or work that spans several sessions.
+
+It's a poor fit for throwaway prototypes and one-off scripts, where nobody needs to understand the code later. For a small, well-understood fix, use `xoch-patch`, which skips the spec and plan.
 
 ---
 
 ## Quick Start
 
-Requires Node.js 20 or later.
+You'll need Node.js 20 or later.
 
-**Installing:**
+**Install:**
 
 ```bash
 npm i -g @jeffcarbine/xoch
 xoch init
 ```
 
-`npm i -g @jeffcarbine/xoch` installs the package globally; `xoch init` copies the skills into your AI tool's directory. To confirm the install worked, run `/xoch-meow` in your agent.
+The first command installs the CLI. The second copies the skills into your AI tool's directory. To confirm it worked, run `/xoch-meow` in your agent.
 
-**Uninstalling:**
+**Configure (optional):**
+
+```bash
+xoch config
+```
+
+This walks through the main settings, such as where Xoch stores its files and what it does with git. See [Configuration](#configuration).
+
+**Start a job** by describing the work to your agent:
+
+```text
+/xoch-open Add a "remember me" option to the login form
+```
+
+There's no project setup. The first time you open a job in a repository, Xoch adds it to a map of your projects on this machine (`~/.xoch/workspace-map.json`), which is how it finds other repositories for work that spans more than one. If another folder already uses the project's name, Xoch suggests a fix and asks you.
+
+**Uninstall:**
 
 ```bash
 xoch remove
 npm uninstall -g @jeffcarbine/xoch
 ```
 
-`npm uninstall` alone won't clean up the skill files `xoch init` copied into each AI tool's directory or `~/.xoch`'s runtime state. Run `xoch remove` first to remove those too.
+Run `xoch remove` first. `npm uninstall` alone leaves behind the skills in your AI tools' directories and everything in `~/.xoch`.
 
-**Setup:**
-
-```bash
-xoch config
-```
-
-Walks through the default configuration: storage location, coverage strictness, git behavior, and token budgets. See [Configuration](#configuration).
-
-You don't need to register projects by hand: each time `xoch-open` opens a job, it adds the project to a machine-local map of where your projects live (`~/.xoch/workspace-map.json`), so Xoch can resolve cross-project dependencies and do cross-project work without tracking projects down. If the project's name is already taken by another folder, it suggests a fix and lets you approve it, rename either entry, or rename the folder.
+> [!WARNING]
+> `xoch remove` deletes the whole `~/.xoch` folder without asking. By default that includes every project's specs, plans, and job history in `~/.xoch/projects/`. Copy that folder somewhere else first if you want to keep it.
 
 ---
 
 ## Concepts
 
-- A **job** is the primary unit of work: one feature, fix, or QA pass, with its own spec and plan.
-- A **phase** is an implementation slice inside a job. Jobs advance one phase at a time.
-- An **arc** is an optional grouping of related jobs.
+- A **job** is one piece of work, such as a feature, a fix, or a QA pass, with its own spec and plan.
+- A **phase** is a slice of a job small enough to review on its own. Jobs move through one phase at a time.
+- An **arc** is an optional group of related jobs that share a larger goal.
 
-Xoch has two interfaces:
+You'll use two interfaces:
 
-- **Skills** (`/xoch-open`, `/xoch-do`, ...) are typed to your AI agent. They drive the workflow.
-- **The CLI** (`xoch config`, `xoch job current`, ...) is typed in your shell. Skills call it to read and write Xoch's files; you mostly need it for install and configuration.
+- **Skills** (`/xoch-open`, `/xoch-do`, ...) are what you type to your agent. They drive the workflow.
+- **The CLI** (`xoch config`, `xoch job current`, ...) runs in your shell. Skills call it to read and write Xoch's files. You'll mostly use it to install and configure Xoch.
+
+### A job from start to finish
+
+Here's how that login job might go:
+
+```text
+You    /xoch-open Add a "remember me" option to the login form
+Agent  Asks how long a session should last, then drafts a spec.
+You    Notice that logging out should clear the remembered session. Ask for that, then accept.
+Agent  Drafts a two-phase plan, listing the behaviors each phase will test.
+You    Accept the plan.
+
+You    /xoch-do
+Agent  Explains phase 1 and asks who should do the work.
+You    Choose the agent.
+Agent  Writes the tests, shows that they fail, and stops.
+You    Accept the tests.
+Agent  Writes the code until they pass, then reviews the phase with you.
+You    Agree that it's ready to move on.
+
+You    /xoch-do        Phase 2, with the same check-ins.
+You    /xoch-do        Final review against the acceptance criteria.
+You    /xoch-record    Bring the documentation up to date.
+You    /xoch-close     Close the job.
+```
+
+The logout requirement is the kind of thing these pauses are for. It took one sentence to fix in the spec. After the code was written, it would have been a bug report.
 
 ---
 
