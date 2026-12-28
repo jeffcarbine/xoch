@@ -67,9 +67,9 @@ A standard job stops for you at each of these points:
 | **Tests** | The phase's tests, written and failing | Do these describe what the code should do? |
 | **End of a phase** | What changed, what was checked, and any gaps | Is this ready to move on? |
 
-Nothing carries over from one gate to the next: accepting a plan doesn't approve the code that comes out of it. Each phase also needs its own `xoch-do`, so work stops at every phase boundary until you start it again.
+Nothing carries over from one gate to the next: accepting a plan doesn't approve the code that comes out of it. Each phase also needs its own [`xoch-do`](#xoch-do), so work stops at every phase boundary until you start it again.
 
-After the last phase comes a final review, and `xoch-close` won't close the job while a closing requirement is unmet.
+After the last phase comes a final review, and [`xoch-close`](#xoch-close) won't close the job while a closing requirement is unmet.
 
 ### Acceptance criteria you both work from
 
@@ -86,7 +86,7 @@ ACs are how you and the agent agree on what code should be written and, just as 
 - **At the end of each phase,** the changes are compared with that phase's ACs. If something violates an AC, falls short of one, or doesn't belong to the job, Xoch hits the brakes: it tells you before asking whether to move on.
 - **In the final review,** every AC is marked with the evidence for it. One that isn't met sends the job back for more work unless you explicitly waive it.
 
-If the ACs themselves turn out to be wrong, `xoch-revise` changes them with your approval, so the agreement never shifts without you.
+If the ACs themselves turn out to be wrong, [`xoch-revise`](#xoch-revise) changes them with your approval, so the agreement never shifts without you.
 
 ### Tests you agree to first
 
@@ -103,7 +103,7 @@ Test-first applies to phases that add or change testable behavior. Documentation
 
 Xoch adds overhead, and that's the point of it. It earns its keep when you'll have to maintain, explain, or hand off the result: features, risky refactors, unfamiliar code, or work that spans several sessions.
 
-It's a poor fit for throwaway prototypes and one-off scripts, where nobody needs to understand the code later. For a small, well-understood fix, use `xoch-patch`, which skips the spec and plan.
+It's a poor fit for throwaway prototypes and one-off scripts, where nobody needs to understand the code later. For a small, well-understood fix, use [`xoch-patch`](#xoch-patch), which skips the spec and plan.
 
 ---
 
@@ -118,7 +118,7 @@ npm i -g @jeffcarbine/xoch
 xoch init
 ```
 
-The first command installs the CLI. The second copies the skills into your AI tool's directory. To confirm it worked, run `/xoch-meow` in your agent.
+The first command installs the CLI. The second copies the skills into your AI tool's directory. To confirm it worked, run [`/xoch-meow`](#xoch-meow) in your agent.
 
 **Configure (optional):**
 
@@ -158,7 +158,7 @@ Run `xoch remove` first. `npm uninstall` alone leaves behind the skills in your 
 
 You'll use two interfaces:
 
-- **Skills** (`/xoch-open`, `/xoch-do`, ...) are what you type to your agent. They drive the workflow.
+- **Skills** ([`/xoch-open`](#xoch-open), [`/xoch-do`](#xoch-do), ...) are what you type to your agent. They drive the workflow.
 - **The CLI** (`xoch config`, `xoch job current`, ...) runs in your shell. Skills call it to read and write Xoch's files. You'll mostly use it to install and configure Xoch.
 
 ### A job from start to finish
@@ -190,119 +190,178 @@ The logout requirement is the kind of thing these pauses are for. It took one se
 
 ---
 
-## Core Workflow
+## Commands
 
-### Standard Jobs
+### Which command do I need?
 
-A standard job guides an engineer through building a feature. Open one by describing the work:
+| Your situation | Start with |
+|---|---|
+| You have a feature, refactor, or other real piece of work to do | [`xoch-open`](#xoch-open) |
+| You want to pick up work you paused or left unfinished | [`xoch-open`](#xoch-open) |
+| You need to test a feature that's already running | [`xoch-qa`](#xoch-qa) |
+| You know exactly what's broken, and the fix is small | [`xoch-patch`](#xoch-patch) |
+| Something is broken and you don't know why | [`xoch-debug`](#xoch-debug) |
+| You can't write good requirements until a question is answered | [`xoch-discovery`](#xoch-discovery) |
+| You have an active job and want to continue it | [`xoch-do`](#xoch-do) |
+| The requirements or the plan need to change | [`xoch-revise`](#xoch-revise) |
+| You've lost track of where a job stands | [`xoch-status`](#xoch-status) |
 
-```text
-/xoch-open New Button Variation
-  We are adding a new variation to our buttons for when a user...
-```
+The first five commands below are the usual ways to begin. The rest support work that's already underway, or stand on their own. [prompts/README.md](prompts/README.md) covers every command in more detail.
 
-`xoch-open` also reopens a closed job when given its ID plus new work, and a bare `/xoch-open` searches for paused, archived, or otherwise unfinished work to resume.
+### `xoch-open`
 
-```text
-xoch-open -> xoch-do (once per phase) -> xoch-record -> xoch-close
-```
+**Use it when** you have work that deserves a spec and a plan. This is the main way into Xoch.
 
-| Step | Command | Purpose |
-|---|---|---|
-| 1 | `xoch-open` | Start, reopen, or resume a job; define its spec and acceptance criteria and generate the phase plan. |
-| 2 | `xoch-do` | Do whatever the current step calls for: implement and advance each phase, then run the final review. |
-| 3 | `xoch-record` | Verify or refresh documentation, and apply any version bump the spec calls for. |
-| 4 | `xoch-close` | Close the job. Refuses, with a list of what's unmet, until every closing gate passes. |
-
-`xoch-pr` can run between `xoch-record` and `xoch-close` to draft an evidence-backed pull request title and body.
-
-`xoch-do` moves through three steps:
-
-- **`implement`** -- performs or guides the current phase's work and records validation evidence.
-- **`advance`** -- compares the work to the phase plan, handles git per `git.behavior` (by default asking: [G]enerate a commit message, [C]ommit, commit and [P]ush, or [N]othing), writes a phase snapshot, and advances after you confirm. Each new phase starts with a fresh `xoch-do`.
-- **`final_review`** -- once every phase is complete, checks acceptance coverage, quality, risk, test evidence, and documentation, then routes to `xoch-record`.
-
-### Arcs
-
-When several jobs are related, describe them together and `xoch-open` sets up an arc first:
+Describe the work in as much detail as you have:
 
 ```text
-/xoch-open
-  We are going to be working on a number of components related to the user...
+/xoch-open Add a "remember me" option to the login form
+  People are asked to sign in every time they reopen the browser. Add a
+  checkbox that keeps them signed in on that device...
 ```
 
-Xoch may also recommend an arc when a proposed job's scope is large; you can accept or decline. If a standalone job is already active, arc setup can add it to the new arc.
-
-While a project has an active arc, jobs opened with `xoch-open` are added to it. Arc jobs follow the standard rhythm, with `xoch-next` to move from one job to the next:
+The agent asks about anything unclear, then drafts a spec and a plan for you to accept. It stops there, before any code is written. The rest of the job runs through three more commands:
 
 ```text
-xoch-open -> xoch-do -> xoch-record -> xoch-next -> xoch-do -> ... -> xoch-close
+xoch-open -> xoch-do (once per phase, then the final review) -> xoch-record -> xoch-close
 ```
 
-| Step | Command | Purpose |
-|---|---|---|
-| 1 | `xoch-open` | Set up the arc and its planned jobs, or add another job to it. |
-| 2 | `xoch-do` | Implement, advance, and review the current job, as for a standard job. |
-| 3 | `xoch-record` | Verify or refresh the current job's documentation. |
-| 4 | `xoch-next` | Close the current job (with every closing gate) and open the arc's next planned job. |
-| 5 | `xoch-close` | Close the last job, then the arc. |
+`xoch-open` is also how you get back to existing work. Run it on its own to look for unfinished or archived jobs, or give it a closed job's ID and some new work to reopen that job.
 
-When no planned jobs remain, `xoch-next` routes to `xoch-close` and notes that the arc can be closed.
+**Related jobs.** When the work is too big for one job, describe all of it and `xoch-open` can set up an arc: a shared goal with a list of planned jobs. Xoch may suggest one if a job looks too large, and you can decline. Each job in an arc still gets its own spec, plan, and review, and [`xoch-next`](#xoch-next) moves you from one to the next.
 
-### QA Jobs
+**Work across repositories.** A job can span several repositories. One is the primary and owns the spec, plan, and review. The others receive synced copies of those documents, while source code, git history, and test runs stay in the repository they belong to.
 
-A QA job exercises a running feature against a planned set of test cases instead of building one:
+### `xoch-qa`
+
+**Use it when** a feature is running and you want it exercised against a planned set of test cases, rather than built.
 
 ```text
 /xoch-qa
-  We added a new button variation that needs to be tested...
+  We added a "remember me" option to the login form. Test signing in with
+  and without it, and make sure logging out clears the session...
 ```
+
+A QA job has its own opening and its own version of the phases:
 
 ```text
-xoch-qa -> xoch-do (once per QA phase, then the report) -> xoch-close
+xoch-qa -> xoch-do (once per phase, then the report) -> xoch-close
 ```
 
-| Step | Command | Purpose |
-|---|---|---|
-| 1 | `xoch-qa` | Record what's being tested, confirm the environment, and plan phases of test cases. |
-| 2 | `xoch-do` | Run each phase's cases, patch narrow failures on the spot, then write the QA report. |
-| 3 | `xoch-close` | Close the job and hand off deferred failures. |
+1. **Intake.** You confirm that the target is `dev` or `staging`. Production is refused. Xoch also records what the agent can do, such as use a browser or send HTTP requests. When it can't run a phase itself, it gives you step-by-step instructions to run it alone or together.
+2. **Testing.** Each case is recorded as `pass`, `fail`, `blocked`, or `skipped`, with evidence. You then agree on which failures to patch now and which to defer. Patched failures are re-tested with the original input, and the original failure stays on record.
+3. **Report.** `qa-report.md` covers the results, what was patched, what was deferred and how to reproduce it, and any gaps in coverage.
 
-- **Intake.** You must confirm the target is `dev` or `staging` -- production is refused, and phase 1 can't start without the confirmation. Xoch also records which capabilities the agent has (browser, HTTP requests, shell); phases needing one it lacks are run by you or collaboratively, with step-by-step instructions.
-- **Phases.** Each case is recorded as `pass`, `fail`, `blocked`, or `skipped` with evidence. Failures are sorted into **patch now** (narrow, clearly understood) and **defer** (anything larger), and you confirm the grouping. Patched failures are re-tested with the original input; the original failure stays on record.
-- **Report.** `qa-report.md` covers results, patched failures, deferred failures with reproduction steps and severity, and coverage gaps. Xoch then asks `[P]atch`, `[O]pen a job`, or `[N]othing needed` for the deferred failures.
-- **Close.** Skips the review, coverage, and documentation gates. `[P]` hands deferred failures to `xoch-patch`; `[O]` leaves a handoff that the next `xoch-open` offers as its starting requirements.
+For deferred failures, you choose whether to send them to [`xoch-patch`](#xoch-patch), open a new job for them, or do nothing. If you choose a new job, Xoch leaves a [handoff](#handoffs) with the failures, so the next `xoch-open` can start from them.
 
----
+QA jobs skip the code review, coverage, and documentation steps that a standard job needs before it closes.
 
-## Supporting Commands
+### `xoch-patch`
 
-| Command | Purpose |
-|---|---|
-| `xoch-revise` | Revise a job's spec, its plan, both, or an arc, behind an accept/modify gate. Pass the mode (`xoch-revise both`) to skip the mode question. |
-| `xoch-record` | Create, refresh, or validate project and feature documentation; apply version bumps and changelog entries. |
-| `xoch-commit` | Draft a commit message, commit, or commit and push the current changes on demand, with or without a job. Follows `git.behavior`; pass `generate`, `commit`, or `push` to override it. |
-| `xoch-pr` | Draft an evidence-backed pull request title and body for the active job, recent patch notes, or the branch's diff with your account of it. |
-| `xoch-review` | Review the current branch against its base branch for convention violations and overlooked bugs, and draft PR comments on request. |
-| `xoch-discovery` | Resolve unknowns before they become requirements, from engineer knowledge, local resources, and research. |
-| `xoch-debug` | Investigate the root cause of a bug or unclear symptom before changing code. |
-| `xoch-patch` | Make a small, bounded fix without the full spec/plan lifecycle. |
-| `xoch-conventions` | Generate the project's documented coding conventions, or validate files against them. |
-| `xoch-status` | Show progress and remaining phases without changing anything. |
-| `xoch-recap` | Recap a job from start to its current step, or in full once finished. Pass a job ID, or choose from this project's jobs. |
-| `xoch-sidebar` | Explore a related question without advancing job state. |
-| `xoch-pause` | Pause the active job; resume it later with `xoch-open`. |
-| `xoch-help` | List every Xoch command with its description. |
+**Use it when** the fix is small, you already know what the right behavior is, and a full spec and plan would take longer than the change.
 
-See [prompts/README.md](prompts/README.md) for each command's full behavior.
+The agent agrees on the boundary of the fix with you, including what must not change, then makes it and runs focused checks. If the fix grows beyond that boundary, it stops and points you to `xoch-open`, or to [`xoch-revise`](#xoch-revise) if a job is active.
 
-**Handoffs.** When `xoch-discovery`, `xoch-debug`, or `xoch-qa` produce findings that should become a new job, they leave a handoff. `xoch-open` offers pending handoffs as source requirements and claims the ones it uses, so the same findings are never picked up twice.
+A patch has fewer check-ins than a job. In particular, you don't get to approve tests before the code is written, so save it for changes you can confidently judge by reading the diff.
 
-**Versioning.** The spec records a version impact (`none`, `patch`, `minor`, or `major`) when the job opens. After review passes, `xoch-record` bumps the version and adds a changelog entry if the project keeps one. Xoch never publishes or releases.
+During an active job, the patch note is saved with that job. Without one, you choose whether to open a job, keep a standalone note, or save nothing. [`xoch-pr`](#xoch-pr) can use the note later to explain the change.
 
-**Conventions.** `xoch-conventions` records the coding conventions reviewers enforce but linters don't, mining them from review history (or inferring them from existing code) for you to accept, modify, or drop. Once a project has them, planning, implementation, and patches follow the rules matching the files they touch, and the final review checks every changed file. Findings are advisory by default; `conventions.strictness required` makes unresolved findings against `confirmed` rules block review. Projects without a conventions document are unaffected.
+### `xoch-debug`
 
-**Multi-project jobs.** A job may span several repositories from the workspace map that `xoch-open` maintains. One primary project owns the spec, plan, and review; participants receive guarded mirrors of those artifacts. Source code, git history, and validation stay with each repository and are never copied between them.
+**Use it when** something is wrong and you don't know the cause yet.
+
+The agent gathers the symptom and evidence, lays out its hypotheses, and tests them until it reaches a root cause or the next thing to check. It doesn't change code unless you ask it to turn the investigation into a patch or a job. That keeps it from "fixing" a symptom before anyone understands the problem.
+
+The findings go into a debug note with a recommended next step: usually `xoch-patch` for a small fix, or a [handoff](#handoffs) to `xoch-open` for a larger one.
+
+### `xoch-discovery`
+
+**Use it when** an open question would change what you ask for: how an API behaves, which of two designs to choose, or what the business rule really is.
+
+You choose who investigates: the agent, you, or both together. Findings are labeled by where they came from, such as something you said, local code, outside sources, the model's own background knowledge, or inference, so a guess doesn't slip into your spec as a fact.
+
+You can run it before any job exists. If `xoch-open` hits a question neither of you can answer while writing a spec, it recommends discovery instead of assuming. Accepted findings are saved outside any single job, so later jobs can use them too. When they call for a new job, discovery also leaves a [handoff](#handoffs), so the next `xoch-open` can use them as starting requirements.
+
+### Handoffs
+
+When `xoch-debug`, `xoch-discovery`, or `xoch-qa` turns up work that deserves its own job, it leaves a handoff: a saved summary of the findings. The next `xoch-open` offers you any pending handoffs as starting requirements and claims the ones you choose, so the same findings aren't picked up twice.
+
+### Moving a job forward
+
+#### `xoch-do`
+
+**Use it to** take the next step in the active job. It works out which step that is, so you run the same command each time:
+
+- **During a phase,** it explains the phase, does the work or guides you through it, and reviews the result with you. When you agree to move on, it saves a snapshot of the phase and handles git the way [you've configured](#configuration).
+- **After the last phase,** it runs the final review of acceptance criteria, quality, risks, tests, and documentation.
+
+A plan can also include checkpoint phases, where you try out everything built so far and correct it directly with the agent.
+
+#### `xoch-record`
+
+**Use it to** bring documentation in line with the code once the final review passes. A standard job can't close until this is done. It also applies the version bump agreed in the spec (`none`, `patch`, `minor`, or `major`) and adds a changelog entry if the project keeps one. Xoch never publishes a release.
+
+#### `xoch-next`
+
+**Use it to** move through an arc. It closes the current job, with every closing requirement still enforced, and opens the next planned one. When nothing is left to open, it points you to `xoch-close`.
+
+#### `xoch-close`
+
+**Use it to** finish a job or an arc. If a closing requirement is unmet, it refuses and lists what's missing. Closing writes a final record of the job and frees the project for the next one.
+
+### Changing course
+
+#### `xoch-revise`
+
+**Use it when** you learn something mid-job that changes the spec, the plan, or the arc. You approve the revised version before it's saved, and the earlier history is kept along with the reason for the change. If you already know what needs revising, say so: `/xoch-revise both` covers the spec and the plan.
+
+#### `xoch-pause`
+
+**Use it when** something else needs your attention first. It sets the active job aside with its progress intact so another job can take its place. Run `xoch-open` to resume it.
+
+#### `xoch-sidebar`
+
+**Use it when** you have a question related to the job but don't want to derail it. The agent brings in the job's context to discuss it, and the job stays on the step it was on.
+
+### Staying informed
+
+#### `xoch-status`
+
+**Use it to** see where the active job stands and what the remaining phases contain. It doesn't change anything.
+
+#### `xoch-recap`
+
+**Use it to** get the whole story of a job: its goal, the decisions made, what each phase changed, and how each acceptance criterion turned out. It works on active, closed, and archived jobs, which makes it useful when someone asks about a change you made months ago. Pass a job ID, or choose from a list. It doesn't change anything either.
+
+#### `xoch-help`
+
+**Use it to** list every Xoch command with a short description.
+
+### Sharing and checking work
+
+#### `xoch-commit`
+
+**Use it to** draft a commit message, commit, or commit and push whenever you want, with or without a job. It follows your [`git.behavior`](#configuration) setting unless you say otherwise: `/xoch-commit generate`, `commit`, or `push`.
+
+#### `xoch-pr`
+
+**Use it to** draft a pull request title and description that explain why each change was made. It draws on the active job's records, recent patch notes, or your own account, and checks them against the branch's diff. In a standard job, the best time is after `xoch-record`. It only writes the text; opening the pull request is up to you.
+
+#### `xoch-review`
+
+**Use it to** check the current branch against its base branch for bugs and broken conventions, whether or not the work was done with Xoch. It can draft review comments, but it doesn't post them or change any code. This is separate from the final review that `xoch-do` runs on a job.
+
+#### `xoch-conventions`
+
+**Use it to** write down the coding conventions your reviewers enforce but your linter doesn't. It finds candidates in your review history or existing code, and you accept, change, or drop each one. From then on, planning, implementation, and patches follow the rules for the files they touch, and the final review checks against them. You can also run it to check files on demand.
+
+Findings are advisory unless you set [`conventions.strictness`](#configuration) to `required`. Projects without a conventions document aren't affected.
+
+### Checking your install
+
+#### `xoch-meow`
+
+**Use it to** confirm that the CLI and skills are installed correctly.
 
 ---
 
