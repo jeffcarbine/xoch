@@ -4,6 +4,14 @@ All notable changes to Xoch are documented here. The format is based on [Keep a 
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-28
+
+### Added
+
+- `xoch-do` and `xoch-patch` now ask whether you understand what the agent wrote before moving on. Ask for an explanation, and the agent goes through the files you choose one at a time, showing each diff and why it changed. It asks after writing tests, code, checkpoint corrections, and QA fixes, and skips the question when it changed nothing.
+
+Run `xoch init` to install the updated prompts.
+
 ## [1.2.0] - 2026-12-18
 
 ### Added
@@ -71,7 +79,8 @@ First public release on npm.
 - Multi-project jobs spanning several repositories.
 - `xoch` CLI for configuration (`xoch config`) and validated job, arc, and phase state.
 
-[Unreleased]: https://github.com/jeffcarbine/xoch/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/jeffcarbine/xoch/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/jeffcarbine/xoch/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/jeffcarbine/xoch/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/jeffcarbine/xoch/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/jeffcarbine/xoch/compare/v1.0.2...v1.1.0

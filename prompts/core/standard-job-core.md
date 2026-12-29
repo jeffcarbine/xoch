@@ -20,7 +20,7 @@ Do not read a core for a step you are not on.
 
 Transitions are made by helpers or by review's recorded outcome, never guessed or written by hand:
 
-- `implement` -> `advance`: `xoch job step-advance --job "[job-id]"`, then continue into `advance` in the same response. Never ask for a fresh invocation here.
+- `implement` -> `advance`: once the explain gate is finished or skipped, `xoch job step-advance --job "[job-id]"`, then continue into `advance` in the same response. Never ask for a fresh invocation here.
 - Crossing a phase boundary (the next phase's `implement`, or `final_review` after the last phase): `xoch phase advance --job "[job-id]" --phase "[N]"`, then stop for a fresh `xoch-do` invocation.
 - Leaving `final_review`: `review-core.md` sets `current_step` directly from the review outcome.
 

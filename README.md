@@ -51,6 +51,8 @@ Xoch exists to avoid vibe coding and keep every change deliberate. Agents can ch
 - **why** it changed, and which requirement it serves
 - **how you know** it works
 
+Reading a diff isn't the same as understanding it. So whenever the agent writes tests or code, Xoch asks whether you understand the changes, and it doesn't move on until you say you do or have had them explained. If you want an explanation, the agent goes through the files you choose one at a time, showing what changed and why.
+
 ---
 
 ## How Xoch Keeps You at the Helm
@@ -65,6 +67,7 @@ A standard job stops for you at each of these points:
 | **Plan** | The approach, the files involved, and the work split into phases | Is this the right way to build it? |
 | **Start of a phase** | A briefing on the phase: its goal, why it matters, and its risks | Who does the work: you, the agent, or both together? |
 | **Tests** | The phase's tests, written and failing | Do these describe what the code should do? |
+| **After the agent writes tests or code** | An offer to explain the changes, file by file | Do you understand them, or do you want an explanation? |
 | **End of a phase** | What changed, what was checked, and any gaps | Is this ready to move on? |
 
 Nothing carries over from one gate to the next: accepting a plan doesn't approve the code that comes out of it. Each phase also needs its own [`xoch-do`](#xoch-do), so work stops at every phase boundary until you start it again.
@@ -175,9 +178,11 @@ You    Accept the plan.
 You    /xoch-do
 Agent  Explains phase 1 and asks who should do the work.
 You    Choose the agent.
-Agent  Writes the tests, shows that they fail, and stops.
-You    Accept the tests.
-Agent  Writes the code until they pass, then reviews the phase with you.
+Agent  Writes the tests, shows that they fail, and asks if you understand them.
+You    Say that you do, then accept the tests.
+Agent  Writes the code until they pass, then asks if you understand the changes.
+You    Ask for an explanation of the session file.
+Agent  Shows its diff and explains why each change was made, then reviews the phase with you.
 You    Agree that it's ready to move on.
 
 You    /xoch-do        Phase 2, with the same check-ins.
@@ -262,7 +267,7 @@ QA jobs skip the code review, coverage, and documentation steps that a standard 
 
 The agent agrees on the boundary of the fix with you, including what must not change, then makes it and runs focused checks. If the fix grows beyond that boundary, it stops and points you to `xoch-open`, or to [`xoch-revise`](#xoch-revise) if a job is active.
 
-A patch has fewer check-ins than a job. In particular, you don't get to approve tests before the code is written, so save it for changes you can confidently judge by reading the diff.
+A patch has fewer check-ins than a job. In particular, you don't get to approve tests before the code is written, so save it for changes you can confidently judge once they're made. Before finishing, the agent still asks whether you understand the changes, and explains them file by file if you'd like.
 
 During an active job, the patch note is saved with that job. Without one, you choose whether to open a job, keep a standalone note, or save nothing. [`xoch-pr`](#xoch-pr) can use the note later to explain the change.
 
@@ -293,6 +298,7 @@ When `xoch-debug`, `xoch-discovery`, or `xoch-qa` turns up work that deserves it
 **Use it to** take the next step in the active job. It works out which step that is, so you run the same command each time:
 
 - **During a phase,** it explains the phase, does the work or guides you through it, and reviews the result with you. When you agree to move on, it saves a snapshot of the phase and handles git the way [you've configured](#configuration).
+- **When the agent writes tests or code,** it asks whether you understand the changes before you approve them. Choose `[E]` for an explanation and pick the files you want, or all of them. For each one, the agent shows the diff and explains why it changed, and you can keep asking for more before moving on. Xoch skips the question if the agent didn't change anything.
 - **After the last phase,** it runs the final review of acceptance criteria, quality, risks, tests, and documentation.
 
 A plan can also include checkpoint phases, where you try out everything built so far and correct it directly with the agent.
