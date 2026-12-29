@@ -4,6 +4,12 @@ All notable changes to Xoch are documented here. The format is based on [Keep a 
 
 ## [Unreleased]
 
+### Added
+
+- `xoch-do` and `xoch-patch` now ask whether you understand what the agent wrote before moving on. Ask for an explanation, and the agent goes through the files you choose one at a time, showing each diff and why it changed. It asks after writing tests, code, checkpoint corrections, and QA fixes, and skips the question when it changed nothing.
+
+Run `xoch init` to install the updated prompts.
+
 ## [1.2.0] - 2026-12-18
 
 ### Added

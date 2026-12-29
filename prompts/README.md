@@ -145,6 +145,7 @@ partials/coverage-gate.md
 partials/current-phase-context.md
 partials/engineer-git-rule.md
 partials/estimator-reminder.md
+partials/explain-gate.md
 partials/job-evidence.md
 partials/managed-workflow.md
 partials/next-step-choice.md
@@ -233,6 +234,12 @@ Use `next-step-choice.md` instead of `next-step.md` when the next command is gen
 
 ```text
 Ready for next step: `xoch-pr` | `xoch-close`
+```
+
+Use `explain-gate.md` wherever the agent finishes writing files and is about to move on: `implement-core.md` (tests, code, and checkpoint corrections), `patch.md`, and `qa-execute-core.md`. Put it after validation and before the existing approval, evidence, or note step, so edits made during a walkthrough are recorded too. `changes` names what was written, and `next` names the step that follows. The partial holds the whole interaction, including when to skip it, so don't restate its rules. `test/explain-gate.test.js` checks its wording and placement in each prompt; update it when you change either. Rendered prompts should ask:
+
+```text
+Do you [U]nderstand these changes, or do you want an [E]xplanation?
 ```
 
 Use `response-ending.md` in prompt rules to keep final responses ordered. Summaries, files, snapshots, notes, and caveats should come before the last line; the last line should be either a text-game choice or `Ready for next step: ...`.
