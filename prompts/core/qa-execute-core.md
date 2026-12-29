@@ -141,6 +141,10 @@ Then, for each patch-now failure, ask once for the whole group: `Who patches? [E
 
 A patch that cannot be re-tested this session is deferred, not patched.
 
+Once every patch is settled, run the explain gate once for all of them:
+
+{{xoch-partial:explain-gate.md changes="patches" next="updating the QA notes"}}
+
 Update `notes/qa-phase-[N].md`: fill the Resolution column (`patched` or `deferred`; leave it blank for non-failures), add a Patches entry per patched failure, and list deferred failures under Deferred. Keep each original `fail` row and its reproduction details -- a patched failure is still a finding, not a pass.
 
 Summarize: failures patched (with files changed), failures deferred.

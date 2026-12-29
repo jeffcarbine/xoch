@@ -5,7 +5,7 @@ description: Full reference workflow for xoch-do's advance step
 
 # Xoch - Advance Core
 
-The `advance` step of `xoch-do`, normally reached right after `implement` in the same response: review the current phase against the working tree, capture a snapshot, and advance when the engineer confirms.
+The `advance` step of `xoch-do`, normally reached right after `implement` without a fresh invocation: review the current phase against the working tree, capture a snapshot, and advance when the engineer confirms.
 
 {{xoch-partial:project-routing.md}}
 

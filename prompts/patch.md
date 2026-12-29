@@ -55,7 +55,11 @@ Run focused checks: syntax checks, targeted tests, a reproduction command, an in
 
 If the patch touches code, aim for 100% coverage on each touched file, as in the normal lifecycle. `xoch-patch` is the only place a coverage waiver is allowed, when urgency genuinely outweighs it; record the waiver and why coverage was not reached in the patch note.
 
-### Step 6: Record Patch Note
+### Step 6: Explain The Changes
+
+{{xoch-partial:explain-gate.md changes="changes" next="Step 7"}}
+
+### Step 7: Record Patch Note
 
 When useful, write the note to `[notes-dir]/patch-[date].md` (active job) or `[xoch-root]/work/patches/patch-[date]-[slug].md` (no job), with this structure:
 
@@ -89,7 +93,7 @@ When useful, write the note to `[notes-dir]/patch-[date].md` (active job) or `[x
 [none or recommended job]
 ```
 
-### Step 7: Route
+### Step 8: Route
 
 Recommend:
 
@@ -111,7 +115,7 @@ Documentation: [status]
 Follow-up: [summary]
 ```
 
-When Step 7 recommends a command, end with `{{xoch-partial:next-step.md command="[recommended command]"}}`.
+When Step 8 recommends a command, end with `{{xoch-partial:next-step.md command="[recommended command]"}}`.
 
 ## Rules
 

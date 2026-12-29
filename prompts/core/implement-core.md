@@ -25,7 +25,7 @@ Mark the phase started before any other work. It records the commit the phase be
 xoch phase start --job "[job-id]"
 ```
 
-If `current_phase_type` is `checkpoint`, follow Checkpoint Flow below instead of Steps 2-8.
+If `current_phase_type` is `checkpoint`, follow Checkpoint Flow below instead of Steps 2-9.
 
 ### Step 2: Validate Readiness
 
@@ -99,9 +99,13 @@ When this phase adds or changes testable code behavior:
 1. Write the tests before editing implementation code, per Step 4's ownership: `[A]` the agent drafts them, `[E]` the engineer provides them, `[C]` decide together.
 2. Run them and confirm they fail for the right reason.
 3. Record the failure as evidence.
-4. Stop and ask: {{xoch-partial:accept-or-modify.md artifact="tests"}}. This gate is mandatory no matter who wrote the tests. Do not begin Step 7 before `[A]`. On `[M]`, revise the tests, re-confirm they still fail for the right reason, and ask again.
+4. Run the explain gate, then the accept gate, both below.
 
-Coverage-backfill tests for existing code (per the plan) are written and run too; they are expected to pass immediately. The accept/modify gate still applies before Step 7.
+Coverage-backfill tests for existing code (per the plan) are written and run too; they are expected to pass immediately. Both gates still apply before Step 7.
+
+{{xoch-partial:explain-gate.md changes="tests" next="the accept gate"}}
+
+**Accept gate.** Stop and ask: {{xoch-partial:accept-or-modify.md artifact="tests"}}. This gate is mandatory no matter who wrote the tests. Do not begin Step 7 before `[A]`. On `[M]`, revise the tests, re-confirm they still fail for the right reason, run the explain gate for the revised files, and ask again.
 
 Skip this step when the phase adds or changes no testable code behavior.
 
@@ -143,7 +147,11 @@ Run focused validation that matches the phase, for example:
 
 If validation cannot be run, record why.
 
-### Step 9: Record Evidence
+### Step 9: Explain The Changes
+
+{{xoch-partial:explain-gate.md changes="changes" next="Step 10"}}
+
+### Step 10: Record Evidence
 
 Summarize:
 
@@ -170,13 +178,17 @@ For a multi-project job, write notes and state through the primary job and sync 
 
 ## Checkpoint Flow
 
-Follow this instead of Steps 2-8 when `current_phase_type` is `checkpoint`.
+Follow this instead of Steps 2-9 when `current_phase_type` is `checkpoint`.
 
 1. Summarize what the phases since the last checkpoint (or the start of the job) built: their goals and the acceptance criteria they cover. Use the phases document (`xoch phase show --job "[job-id]"`) and prior snapshots, not memory alone.
 2. Ask the engineer to exercise that work live, however this job's output is actually used, and report what they find.
 3. Make the corrections the engineer surfaces directly in this conversation. Do not invoke `xoch-revise`, and do not reopen or amend completed phases' snapshots.
-4. Once the engineer confirms things look right, write `checkpoint-[N].md` under `snapshots_dir`: what was tested, what was found, and what was corrected.
-5. Continue into `advance` per Output below.
+4. Run the explain gate for any corrections you made:
+
+{{xoch-partial:explain-gate.md changes="corrections" next="the engineer's confirmation"}}
+
+5. Once the engineer confirms things look right, write `checkpoint-[N].md` under `snapshots_dir`: what was tested, what was found, and what was corrected.
+6. Continue into `advance` per Output below.
 
 ## Output
 
