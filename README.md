@@ -365,58 +365,88 @@ Findings are advisory unless you set [`conventions.strictness`](#configuration) 
 
 ---
 
+## How the System Works
+
+An agent's memory is temporary. It ends with the session, gets compressed when the context window fills up, and doesn't follow you to another tool. Xoch keeps the state of a job in files instead, so the job doesn't depend on any one conversation.
+
+### Storage Location
+
+Each project has its own Xoch folder. By default these live in your home directory, outside your repositories, so Xoch adds nothing to your codebase or your diffs:
+
+```text
+~/.xoch/projects/<project-slug>/
+```
+
+If you'd rather keep the data with the code, set [`storage.mode`](#configuration) to `in-repo` and it goes in `.xoch/` inside each repository. Run `xoch config root` in a project to see which folder it uses.
+
+### What gets saved
+
+```text
+[project folder]/
+  work/
+    current.json             # which job is active
+    jobs/
+      [job-id]/
+        state.json           # current step, phase, and status
+        spec.md              # what you agreed to build, with its ACs
+        plan.md              # how you agreed to build it
+        phases.json          # each phase's goal, files, tests, and ACs
+        snapshots/           # what each finished phase changed, and the evidence
+        notes/               # implementation, debug, and patch notes
+        revisions/           # how the spec or plan changed, and why
+        review.md            # final review results
+        conventions-check.md # results of the conventions check
+        qa-report.md         # QA jobs only
+        projects.json        # multi-project jobs only
+        closure.md           # how the job ended
+    arcs/
+      [arc-id]/              # the arc's goal, notes, and list of jobs
+    patches/                 # notes for patches made without a job
+  handoffs/                  # findings waiting to become a job
+  discoveries/               # accepted answers to open questions
+  docs/
+    conventions.md           # optional coding conventions
+    dependencies.json        # optional list of projects this one depends on
+```
+
+A job only has the files it has needed so far.
+
+### How agents read and write it
+
+Xoch's skills tell the agent to go through the `xoch` CLI for this data rather than editing the files directly. For example, `xoch job current` reports the active job and its next step, and `xoch phase advance` completes one phase and starts the next. The CLI checks changes to the JSON files before saving them, so a job's progress doesn't depend on an agent editing JSON correctly.
+
+The skills also ask the agent to load only what the current step needs, within a [token budget](#configuration), instead of rereading the whole job each time.
+
+The specs, plans, and notes are plain markdown, so you can read them whenever you like. Don't edit the JSON files by hand.
+
+### Picking up where you left off
+
+Xoch's workflow commands start by checking the active job, so continuing is the same in each of these cases: run `xoch-do`, or `xoch-open` if you paused the job or hadn't finished planning it.
+
+- **You start a new session.** The agent reads the job's current step and the files that step needs. You don't have to explain the work again.
+- **The context gets compacted.** The accepted spec, plan, and snapshots are still on disk in full, whatever the summary left out.
+- **You switch models or agents.** You could plan in Claude Code and implement in Codex. Every supported tool reads the same files.
+- **You come back weeks later.** The reasons behind the work are saved with it, and [`xoch-recap`](#xoch-recap) can walk you through them.
+
+There are limits:
+
+- **Only what was recorded carries over.** A new agent gets the decisions and progress, not the whole conversation. Notes are written as the work goes on and snapshots at the end of each phase, so the end of a phase is the cleanest place to stop.
+- **The files stay on your machine.** Xoch doesn't sync them. If you want to share them, use `in-repo` storage and commit the parts others need, such as specs, plans, and `docs/`.
+
+---
+
 ## Configuration
 
 Settings live in `~/.xoch/config.json` and are edited with `xoch config` (interactive) or `xoch config set KEY VALUE`:
 
 - **`storage.mode`** -- where Xoch keeps its files: `centralized` (default, `~/.xoch/projects/<project-slug>/`) or `in-repo` (`.xoch/` inside each repository). Switching moves every known repo's data, previewing first and changing nothing on a collision.
+- **`documentation.commentMode`** -- whether `xoch-do` adds inline documentation to all new code (`always`) or matches what the file or module already does (`follow-convention`, default).
 - **`coverage.strictness`** -- whether the 100%-coverage gate blocks closing a job (`required`) or reports gaps for you to accept (`recommended`, default).
 - **`conventions.strictness`** -- whether conventions findings block review (`required`) or are advisory (`recommended`, default).
 - **`git.behavior`** -- what `xoch-do`'s `advance` step and `xoch-commit` do with git changes: ask (default), generate a message, commit, push, or nothing. `xoch-commit` asks instead of doing nothing when it is `none`, and an argument (`xoch-commit push`) overrides it.
 - **`tokenBudgets.<skill>`** -- per-skill read budgets that keep the agent from loading more context than a step needs. Reading past a budget requires your explicit waiver. Review them with `xoch config budgets`.
 
 See [bin/README.md](bin/README.md#configjs) for every value and the file's full shape.
-
----
-
-## Where Files Live
-
-Xoch keeps workflow state and project knowledge in its storage root, `[xoch-root]` (run `xoch config root` to print it):
-
-```text
-[xoch-root]/
-  work/
-    current.json             # the active job pointer
-    jobs/
-      [job-id]/
-        state.json
-        phases.json
-        projects.json        # multi-project jobs only
-        spec.md
-        plan.md
-        review.md
-        qa-report.md         # QA jobs only
-        closure.md
-        conventions-check.md
-        snapshots/
-        notes/
-        revisions/
-    arcs/
-      [arc-id]/
-        state.json
-        jobs.json
-        notes.md
-        closure.md
-        revisions/
-    patches/
-  handoffs/
-  discoveries/
-  docs/
-    dependencies.json        # optional project dependency declarations
-    conventions.md           # optional coding conventions
-```
-
-These files are read and written through Xoch's helpers, which validate every change. Don't edit the JSON files by hand. Prose files (specs, plans, notes) are plain markdown and safe to read.
 
 ---
 
